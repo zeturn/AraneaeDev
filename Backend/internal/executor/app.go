@@ -681,6 +681,26 @@ func minInt(a, b int) int {
 	return b
 }
 
+// taskEnv is what a crawler process learns about its run. The address and
+// settings of a source live in the task metadata, so an artifact does not need
+// to contain them and a changed address does not need a new artifact.
+func taskEnv(msg contracts.QueueTaskMessage, sinkDir string) map[string]string {
+	env := map[string]string{
+		"ARANEAE_RUNTIME":   "1",
+		"ARANEAE_SINK_MODE": "araneae",
+		"ARANEAE_SINK_DIR":  sinkDir,
+		"ARANEAE_TRACE_ID":  msg.CorrelationID,
+		"ARANEAE_RUN_ID":    msg.RunID,
+		"ARANEAE_TASK_ID":   msg.TaskID,
+	}
+	if len(msg.Metadata) > 0 {
+		if metadata, err := json.Marshal(msg.Metadata); err == nil {
+			env["ARANEAE_TASK_METADATA"] = string(metadata)
+		}
+	}
+	return env
+}
+
 func (a *App) executeTask(ctx context.Context, msg contracts.QueueTaskMessage) (string, int, string, error) {
 	taskType := strings.ToLower(strings.TrimSpace(msg.Type))
 	if taskType == "rss" || taskType == "api" || taskType == "page" {
@@ -720,14 +740,7 @@ func (a *App) executeTask(ctx context.Context, msg contracts.QueueTaskMessage) (
 	if err := ensureSinkSDK(runDir); err != nil {
 		a.log.Warn("write sink sdk failed", zap.Error(err), zap.String("run_id", msg.RunID))
 	}
-	env := map[string]string{
-		"ARANEAE_RUNTIME":   "1",
-		"ARANEAE_SINK_MODE": "araneae",
-		"ARANEAE_SINK_DIR":  sinkDir,
-		"ARANEAE_TRACE_ID":  msg.CorrelationID,
-		"ARANEAE_RUN_ID":    msg.RunID,
-		"ARANEAE_TASK_ID":   msg.TaskID,
-	}
+	env := taskEnv(msg, sinkDir)
 	out, code, runErr := runtimeexec.RunCommand(runCtx, runDir, msg.EntryCommand, env)
 	return out, code, runDir, runErr
 }
