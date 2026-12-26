@@ -41,6 +41,7 @@ const isSidebarOpen = ref(false);
 const isLargeScreen = ref(window.innerWidth >= 768);
 
 const links = computed(() => [
+	{name: t('总览'), url: '/aprons/overview'},
 	{name: t('工作区'), url: '/aprons/workplaces'},
 	{name: t('节点'), url: '/aprons/nodes'},
 	{name: t('团队'), url: '/aprons/teams'},

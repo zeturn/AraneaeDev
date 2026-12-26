@@ -53,6 +53,7 @@ const route = useRoute();
 
 const routeLabelMap = computed<Record<string, string>>(() => ({
   aprons: t('控制台'),
+  overview: t('总览'),
   workplaces: t('工作区'),
   projects: t('项目'),
   nodes: t('节点'),

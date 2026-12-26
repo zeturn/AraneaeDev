@@ -975,6 +975,10 @@ const ApiService = {
         }
         return apiClient.post(`/tasks/${taskId}/trigger/`);
     },
+    // The latest runs of all tasks, newest first.
+    getRuns() {
+        return apiClient.get('/runs');
+    },
     //  Task
     getTasks() {
         if (isGoApi) {

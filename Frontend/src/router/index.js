@@ -15,7 +15,7 @@ import { getAccessToken } from '@/utils/authStorage';
 const routes = [
 
     // Auth
-    {path: '/', redirect: '/aprons/workplaces'},
+    {path: '/', redirect: '/aprons/overview'},
     {path: '/login', component: () => import('../views/Auth/Login.vue')},
     {path: '/oauth/callback', component: () => import('../views/Auth/OAuthCallback.vue')},
     {path: '/logout', component: () => import('../views/Auth/Logout.vue')},
@@ -37,6 +37,12 @@ const routes = [
     {
         path: '/aprons',
         component: () => import('../views/Aprons/Aprons.vue'),
+        meta: {requiresAuth: true}
+    },
+    // Aprons.Overview
+    {
+        path: '/aprons/overview',
+        component: () => import('../views/Aprons/ApronsOverview.vue'),
         meta: {requiresAuth: true}
     },
     // Aprons.Help

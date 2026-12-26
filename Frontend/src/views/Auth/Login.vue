@@ -90,7 +90,7 @@ export default {
   methods: {
     resolveNextRoute() {
       const rawNext = typeof this.$route.query.next === 'string' ? this.$route.query.next : '';
-      return rawNext.startsWith('/') ? rawNext : '/aprons/workplaces';
+      return rawNext.startsWith('/') ? rawNext : '/aprons/overview';
     },
     loginWithBasaltPass() {
       this.loginError = '';
