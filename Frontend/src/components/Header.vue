@@ -35,7 +35,6 @@
       </div>
 
       <div class="relative flex items-center gap-3">
-        <LocaleSwitcher/>
         <AvatarToggle/>
       </div>
     </div>
@@ -49,7 +48,6 @@ import {computed} from 'vue';
 import {useRoute} from 'vue-router';
 import { Icon } from '@zeturn/watercolor-vue';
 import AvatarToggle from "@/components/AvatarToggle.vue";
-import LocaleSwitcher from "@/components/LocaleSwitcher.vue";
 
 const route = useRoute();
 

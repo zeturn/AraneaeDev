@@ -7,27 +7,43 @@
   <div ref="menuRef" class="relative">
     <button
       type="button"
-      class="flex items-center gap-2 rounded-full border border-slate-200 bg-white px-1.5 py-1 transition hover:bg-slate-50"
+      class="block rounded-full transition hover:opacity-80 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500"
       aria-haspopup="menu"
+      :aria-label="$t('账户菜单')"
       :aria-expanded="menuOpen"
       @click="toggleMenu"
     >
       <SmallAvatar/>
-      <span class="hidden max-w-[120px] truncate text-xs font-medium text-slate-600 sm:block">
-        {{ userName }}
-      </span>
     </button>
 
     <div
       v-if="menuOpen"
-      class="absolute right-0 z-50 mt-2 w-64 rounded-xl border border-slate-200 bg-white p-3"
+      class="absolute right-0 z-50 mt-2 w-60 rounded-xl border border-slate-200 bg-white p-2 shadow-lg"
       role="menu"
     >
-      <div class="border-b border-slate-100 pb-3">
-        <p class="text-sm font-semibold text-slate-900">{{ userName }}</p>
-        <p class="mt-1 truncate text-xs text-slate-500">{{ userEmail || 'No email information' }}</p>
+      <div class="border-b border-slate-100 px-3 pb-3 pt-2">
+        <p class="truncate text-sm font-semibold text-slate-900">{{ userName }}</p>
+        <p v-if="userEmail" class="mt-1 truncate text-xs text-slate-500">{{ userEmail }}</p>
       </div>
-      <div class="mt-2 space-y-1">
+      <div class="flex items-center justify-between gap-3 border-b border-slate-100 px-3 py-2">
+        <span class="text-sm text-slate-700">{{ $t('语言') }}</span>
+        <div class="flex rounded-md bg-slate-100 p-0.5" role="group" :aria-label="$t('语言')">
+          <button
+            v-for="item in availableLocales"
+            :key="item.code"
+            type="button"
+            role="menuitemradio"
+            :aria-checked="locale === item.code"
+            :lang="item.code"
+            class="rounded px-2 py-1 text-xs transition"
+            :class="locale === item.code ? 'bg-white font-medium text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-800'"
+            @click="setLocale(item.code)"
+          >
+            {{ item.label }}
+          </button>
+        </div>
+      </div>
+      <div class="mt-1 space-y-1">
         <RouterLink
           to="/aprons/profile"
           class="block rounded-md px-3 py-2 text-sm text-slate-700 transition hover:bg-slate-100"
@@ -53,8 +69,10 @@
 import {onBeforeUnmount, onMounted, ref} from 'vue';
 import ApiService from '@/services/ApiService';
 import SmallAvatar from '@/components/SmallAvatar.vue';
+import { useI18n } from '@/i18n';
 import { getAccessToken } from '@/utils/authStorage';
 
+const { locale, setLocale, availableLocales } = useI18n();
 const menuOpen = ref(false);
 const menuRef = ref(null);
 const userName = ref('Current user');

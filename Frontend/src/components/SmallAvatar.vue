@@ -10,15 +10,7 @@
   -->
 
 <template>
-  <div class="flex flex-col items-center justify-center bg-transparent p-2">
-    <div v-if="avatarUrl" class="">
-	    <img :src="avatarUrl" alt="User Avatar" class="w-10 h-8 rounded-full object-cover"/>
-    </div>
-
-    <div v-else class="mb-2 text-gray-500">
-      <p class="text-sm font-medium">NO AVATAR~</p>
-    </div>
-  </div>
+  <img :src="avatarUrl" alt="" class="block h-9 w-9 shrink-0 rounded-full object-cover"/>
 </template>
 
 <script>
@@ -29,7 +21,7 @@ export default {
 	name: "SmallAvatar",
   data() {
     return {
-      avatarUrl: null,  // 初始头像URL为空
+      avatarUrl: defaultAvatar,
     };
   },
   created() {

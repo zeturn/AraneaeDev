@@ -1,6 +1,8 @@
 // i18n message catalog: English (United States).
 // Keys are the original Chinese strings; values are their English translations.
 export default {
+  "账户菜单": "Account menu",
+  "退出登录": "Sign out",
   "Aprons 是一个开源的自动化工具，HD网络数据套件之一，旨在帮助用户更高效地获取数据以及实现数据源封装。": "Aprons is an open-source automation tool, part of the HD Network Data Suite, designed to help users acquire data and package data sources more efficiently.",
   "Aprons 是一个开源的自动化工具，旨在帮助用户更高效地管理和执行任务。": "Aprons is an open-source automation tool designed to help users manage and run tasks more efficiently.",
   "CPU 使用率": "CPU Usage",

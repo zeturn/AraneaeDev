@@ -1,6 +1,8 @@
 // i18n message catalog: Simplified Chinese (source language, identity map).
 // Keys are the original Chinese strings used across the UI.
 export default {
+  "账户菜单": "账户菜单",
+  "退出登录": "退出登录",
   "Aprons 是一个开源的自动化工具，HD网络数据套件之一，旨在帮助用户更高效地获取数据以及实现数据源封装。": "Aprons 是一个开源的自动化工具，HD网络数据套件之一，旨在帮助用户更高效地获取数据以及实现数据源封装。",
   "Aprons 是一个开源的自动化工具，旨在帮助用户更高效地管理和执行任务。": "Aprons 是一个开源的自动化工具，旨在帮助用户更高效地管理和执行任务。",
   "CPU 使用率": "CPU 使用率",
