@@ -60,7 +60,7 @@ export default {
 					v-for="project in projects"
 					:key="project.id"
 					:to="`/aprons/projects/${project.id}`"
-					class="group rounded-xl bg-[#F9FAFB] p-6 transition-all duration-200 hover:bg-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-500"
+					class="group rounded-xl bg-raised p-6 transition-all duration-200 hover:bg-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-500"
 				>
 					<!-- Title -->
 					<h2

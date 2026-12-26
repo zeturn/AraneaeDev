@@ -141,7 +141,7 @@ onMounted(fetchNodes);
 			<div
 				v-for="node in nodes"
 				:key="node.id"
-				class="p-2  rounded-lg bg-[#F9FAFB] transition-all hover:bg-gray-200"
+				class="p-2  rounded-lg bg-raised transition-all hover:bg-gray-200"
 			>
 				<RouterLink :to="`/aprons/nodes/${node.id}`" class="block p-6">
 					<div class="flex justify-between items-start">
@@ -206,7 +206,7 @@ onMounted(fetchNodes);
 }
 
 ::-webkit-scrollbar-thumb {
-	background-color: rgba(107, 114, 128, 0.5);
+	background-color: var(--scroll-thumb);
 	border-radius: 4px;
 }
 </style>

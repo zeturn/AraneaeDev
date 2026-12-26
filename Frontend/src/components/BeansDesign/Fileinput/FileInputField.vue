@@ -71,25 +71,25 @@ export default {
 	font-size: 0.875rem;
 	font-weight: 500;
 	text-align: center;
-	background: #f3f4f6;
-	color: #1f2a37;
+	background: var(--field-bg);
+	color: var(--field-text);
 	transition: background-color 0.2s ease;
 }
 
 .beans-file-input:hover .beans-file-input__button,
 .beans-file-input:focus-within .beans-file-input__button {
-	background: #eef2f7;
+	background: var(--field-hover);
 }
 
 .beans-file-input:focus-within .beans-file-input__button {
-	outline: 2px solid #14b8a6;
+	outline: 2px solid var(--file-outline);
 	outline-offset: 1px;
-	background: #f8fafc;
+	background: var(--field-focus);
 }
 
 .beans-file-input__info {
 	margin-top: 0.5rem;
 	font-size: 0.75rem;
-	color: #64748b;
+	color: var(--field-muted);
 }
 </style>

@@ -25,7 +25,7 @@
 				<div
 					v-for="schedule in schedules"
 					:key="schedule.id"
-					class="group rounded-xl bg-[#F9FAFB] p-6 hover:bg-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-500"
+					class="group rounded-xl bg-raised p-6 hover:bg-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-500"
 				>
 					<RouterLink :to="`/aprons/schedule/${schedule.id}`" class="block">
 						<!-- Title -->
@@ -61,7 +61,7 @@
 					<div class="mt-4 flex items-center gap-2">
 						<button
 							class="btn-ghost px-3 py-1.5 text-sm font-medium"
-							:style="{ color: schedule.enabled ? '#c2410c' : '#15803d' }"
+							:style="{ color: schedule.enabled ? 'var(--schedule-state-a)' : 'var(--schedule-state-b)' }"
 							:disabled="isBusy(schedule.id)"
 							@click="toggleScheduleEnabled(schedule)"
 						>

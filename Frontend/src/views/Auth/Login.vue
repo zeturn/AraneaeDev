@@ -1,6 +1,6 @@
 <template>
-  <div class="h-screen bg-gradient-to-r from-blue-100 via-purple-100 to-pink-100 flex justify-center items-center">
-    <div class="bg-white bg-opacity-80 backdrop-blur-lg rounded-xl p-8 shadow-lg w-96">
+  <div class="h-screen auth-background bg-gradient-to-r from-blue-100 via-purple-100 to-pink-100 flex justify-center items-center">
+    <div class="auth-card bg-white bg-opacity-80 backdrop-blur-lg rounded-xl p-8 shadow-lg w-96">
       <h2 class="text-1xl font-semibold text-gray-700 text-left mb-2 ml-0.5 flex items-center gap-2"><BrandLogo />Araneae</h2>
       <h1 class="text-3xl font-semibold text-gray-700 text-left mb-6 ml-0.5">{{ $t('Sign In') }}</h1>
 
@@ -150,8 +150,8 @@ export default {
 
 <style scoped>
 .login-input-error {
-  outline: 2px solid #ef4444;
+  outline: 2px solid var(--login-error-outline);
   outline-offset: 1px;
-  background-color: #fef2f2 !important;
+  background-color: var(--error-bg) !important;
 }
 </style>

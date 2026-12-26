@@ -70,10 +70,10 @@
 						<!-- Name + status dot -->
 						<div class="flex items-center gap-2 mb-1">
 							<span
-								:class="{
-									'bg-green-500': cap.available && !isInstalling(cap.key),
+								:style="{background: isInstalling(cap.key) ? '#facc15' : cap.available ? '#22c55e' : '#d1d5db'}"
+									:class="{
 									'bg-gray-300': !cap.available && !isInstalling(cap.key),
-									'bg-yellow-400 animate-pulse': isInstalling(cap.key),
+									'animate-pulse': isInstalling(cap.key),
 								}"
 								class="inline-block w-2 h-2 rounded-full flex-shrink-0"
 							></span>
@@ -156,7 +156,7 @@
 <script lang="ts" setup>import { useI18n } from '@/i18n';
 const { t } = useI18n();
 
-import {ref, onMounted, onUnmounted, nextTick} from 'vue'
+import {ref, onMounted, onUnmounted, nextTick, watch} from 'vue'
 import {useRoute} from 'vue-router'
 import { PieChart } from 'echarts/charts'
 import { TooltipComponent } from 'echarts/components'
@@ -164,6 +164,7 @@ import { use, init, type ECharts } from 'echarts/core'
 import { CanvasRenderer } from 'echarts/renderers'
 import ApiService from '@/services/ApiService'
 import Node from '@/views/Nodes/Node.vue'
+import {resolvedTheme} from '@/utils/theme.js'
 
 use([PieChart, TooltipComponent, CanvasRenderer])
 
@@ -266,6 +267,26 @@ const initCharts = () => {
 }
 
 // 拉取并更新数据：保持 “Used” 在 data[0]，并在更新时覆盖成带标签的对象
+const recolorCharts = () => {
+  const vars = getComputedStyle(document.documentElement)
+  const text = vars.getPropertyValue('--chart-node-text').trim()
+  const used = vars.getPropertyValue('--chart-series-used').trim()
+  const seriesTrack = vars.getPropertyValue('--chart-series-track').trim()
+  // Light keeps ECharts' own defaults.
+  const dark = resolvedTheme.value === 'dark'
+  const options = {
+    color: [used, seriesTrack],
+    textStyle: {color: dark ? text : undefined},
+    tooltip: {
+      backgroundColor: dark ? vars.getPropertyValue('--chart-tooltip-bg').trim() : '#fff',
+      borderColor: dark ? vars.getPropertyValue('--chart-tooltip-border').trim() : undefined,
+      textStyle: {color: dark ? text : '#666'},
+    },
+  }
+  cpuChart?.setOption(options)
+  memChart?.setOption(options)
+}
+watch(resolvedTheme, recolorCharts)
 const fetchResourceStatus = async () => {
 	try {
 		const res = await ApiService.getNodeStatus(nodeId)
@@ -422,6 +443,7 @@ onMounted(async () => {
 	await nextTick()
 	await fetchNode()
 	initCharts()
+	recolorCharts()
 	await fetchResourceStatus()
 	// 加载已存储的运行时列表（不会主动探测节点）
 	await fetchCapabilities()

@@ -1,7 +1,8 @@
 <!-- Live view of the crawlers: what is being fetched now, and what each source last returned. -->
 <script lang="ts" setup>
 import {useRoute} from 'vue-router';
-import {computed, nextTick, onBeforeUnmount, onMounted, reactive, ref} from 'vue';
+import {computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch} from 'vue';
+import {resolvedTheme} from '@/utils/theme.js';
 import ApiService from '@/services/ApiService.js';
 import Aprons from '@/views/Aprons/Aprons.vue';
 import {useI18n} from '@/i18n';
@@ -12,7 +13,7 @@ const POLL_MS = 3000;
 const SPAN_MS = 10 * 60 * 1000;
 const KEEP_MS = 40 * 60 * 1000;
 const COLORS: Record<string, string> = {
-  active: '#2563eb', items: '#2563eb', done: '#2563eb', same: '#94a3b8', hold: '#d97706', failed: '#b42318', lost: '#94a3b8',
+  active: '--status-active', items: '--status-active', done: '--status-active', same: '--overview-same', hold: '--overview-hold', failed: '--status-danger', lost: '--overview-same',
 };
 
 const runs = reactive(new Map<string, any>());
@@ -142,7 +143,13 @@ const describe = (result: any) => ({
   lost: () => t('没有回报结果'),
   none: () => t('最近没有运行'),
 } as Record<string, () => string>)[result.kind]();
-const color = (kind: string) => COLORS[kind] || '#cbd5e1';
+let chartColors: Record<string, string> = {};
+const refreshChartColors = () => {
+  const styles = getComputedStyle(document.documentElement);
+  chartColors = Object.fromEntries(Object.entries(COLORS).map(([kind, token]) => [kind, styles.getPropertyValue(token).trim()]));
+};
+watch(resolvedTheme, refreshChartColors);
+const color = (kind: string) => chartColors[kind] || getComputedStyle(document.documentElement).getPropertyValue('--overview-fallback').trim();
 
 // ---- timeline -------------------------------------------------------------
 const canvas = ref<HTMLCanvasElement | null>(null);
@@ -166,15 +173,20 @@ function draw(stamp: number) {
   const g = element.getContext('2d')!;
   g.setTransform(ratio, 0, 0, ratio, 0, 0);
   g.clearRect(0, 0, width, height);
+  const styles = getComputedStyle(document.documentElement);
+  chartColors = Object.fromEntries(Object.entries(COLORS).map(([kind, token]) => [kind, styles.getPropertyValue(token).trim()]));
+  const gridColor = styles.getPropertyValue('--chart-grid').trim();
+  const labelColor = styles.getPropertyValue('--chart-label').trim();
+  const lineColor = styles.getPropertyValue('--chart-line').trim();
   const at = serverNow(), right = width - 14, bottom = height - 22;
   const x = (time: number) => right - ((at - time) / SPAN_MS) * right;
 
   g.font = '11px system-ui, sans-serif';
   g.textAlign = 'center';
   for (let time = Math.floor(at / 120000) * 120000; x(time) > 20; time -= 120000) {
-    g.fillStyle = '#eef2f7';
+    g.fillStyle = gridColor;
     g.fillRect(Math.round(x(time)), 0, 1, bottom);
-    g.fillStyle = '#5f6c7b';
+    g.fillStyle = labelColor;
     if (x(time) < right - 20) g.fillText(new Date(time).toLocaleTimeString(locale.value, {hour12: false, hour: '2-digit', minute: '2-digit'}), x(time), height - 6);
   }
   const visible = [...runs.values()].filter(run => lanes.get(run.id) !== undefined
@@ -205,7 +217,7 @@ function draw(stamp: number) {
     }
     bars.push({run, x0: from, x1: end, y0: y - 1, y1: y + thick + 1});
   }
-  g.fillStyle = '#1f2a37';
+  g.fillStyle = lineColor;
   g.fillRect(right + 1, 0, 1, bottom);
 }
 
@@ -272,13 +284,13 @@ const legend = computed(() => [
     <div class="mb-4 flex flex-wrap items-center gap-3">
       <h1 class="m-2 text-3xl text-gray-500">{{ $t('总览') }}</h1>
       <span class="ml-auto inline-flex items-center gap-2 text-xs text-slate-600" role="status">
-        <span class="h-2.5 w-2.5 rounded-full" :style="{background: error ? COLORS.failed : loaded ? '#16a34a' : '#cbd5e1'}"></span>
+        <span class="h-2.5 w-2.5 rounded-full" :style="{background: error ? 'var(--status-danger)' : loaded ? 'var(--overview-success)' : 'var(--overview-fallback)'}"></span>
         {{ error ? $t('刷新失败：{e}', {e: error}) : loaded ? $t('实时，每 3 秒刷新') : $t('连接中') }}
       </span>
     </div>
 
     <div class="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
-      <div v-for="tile in tiles" :key="tile.label" class="min-w-0 rounded-lg bg-[#F9FAFB] p-4">
+      <div v-for="tile in tiles" :key="tile.label" class="min-w-0 rounded-lg bg-raised p-4">
         <div class="text-xs text-slate-600">{{ tile.label }}</div>
         <div class="mt-1 text-2xl font-semibold tabular-nums" :class="tile.bad ? 'text-red-700' : 'text-slate-900'">{{ loaded ? tile.value : '—' }}</div>
         <div class="mt-1 truncate text-xs text-slate-500" :title="tile.hint">{{ tile.hint }}</div>
@@ -340,7 +352,7 @@ const legend = computed(() => [
       <p v-if="loaded && !shown.length" class="py-3 text-sm text-slate-500">{{ $t('没有符合的来源') }}</p>
       <div class="grid gap-1.5" :style="{gridTemplateColumns: `repeat(auto-fill, minmax(${problemsOnly ? 300 : 190}px, 1fr))`}">
         <button v-for="source in shown" :key="source.id" type="button"
-                class="flex min-w-0 items-center gap-2 rounded-md bg-[#F9FAFB] px-2.5 py-1.5 text-left transition hover:bg-slate-200"
+                class="flex min-w-0 items-center gap-2 rounded-md bg-raised px-2.5 py-1.5 text-left transition hover:bg-slate-200"
                 :title="`${source.name} · ${describe(source.result)}`" @click="open(source.id)">
           <span class="h-2.5 w-2.5 shrink-0" :class="[activeTasks.has(source.id) ? 'animate-pulse motion-reduce:animate-none' : '',
                   source.result.kind === 'failed' ? 'rotate-45' : source.result.kind === 'hold' ? '' : 'rounded-full']"

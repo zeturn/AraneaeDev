@@ -51,7 +51,7 @@ export default {
 				width: '24px',
 				height: '24px',
 				border: 'none',
-				backgroundColor: this.isChecked ? this.colors.yellowGreen : '#ecf7e8',
+				backgroundColor: this.isChecked ? 'var(--check-active)' : 'var(--check-bg)',
 				borderRadius: '50%',
 				display: 'flex',
 				alignItems: 'center',

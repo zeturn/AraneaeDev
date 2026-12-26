@@ -1,7 +1,7 @@
 <template>
   <div class="w-full" style="height: 100vh; display: flex; overflow-x: hidden;">
     <!-- 侧边栏 -->
-    <aside style="width: 200px; overflow-y: auto; border-right: 1px solid #eaeaea;">
+    <aside style="width: 200px; overflow-y: auto; border-right: 1px solid var(--layout-side-border);">
       <el-menu router>
         <el-menu-item
             v-for="(menu, index) in menus"
@@ -19,7 +19,7 @@
         <layout-tabs></layout-tabs>
       </header>
 
-      <p style="color: #999; padding: 0 20px 5px;">缓存组件：{{ caches }}</p>
+      <p style="color: var(--layout-muted); padding: 0 20px 5px;">缓存组件：{{ caches }}</p>
 
       <main id="app-main-scroller" style="flex: 1; overflow-y: auto;">
         <div style="padding: 20px;">
@@ -68,7 +68,7 @@ const menus = ref([
 
 <style scoped>
 :deep(.el-menu-item.is-active) {
-  color: #303133;
+  color: var(--layout-active);
 }
 
 .layout-container-demo .el-header {
@@ -76,7 +76,7 @@ const menus = ref([
 }
 
 .layout-container-demo .el-aside {
-  border-right: 1px solid #eee;
+  border-right: 1px solid var(--layout-aside-border);
 }
 
 .layout-container-demo .el-menu {

@@ -43,13 +43,13 @@ export default {
 	},
 	methods: {
 		getBorder() {
-			return '1px solid #84cc16';
+			return '1px solid var(--badge-outline-border)';
 		},
 		getBackgroundColor() {
-			return '#f3fbe9';
+			return 'var(--badge-outline-bg)';
 		},
 		getColor() {
-			return '#365314';
+			return 'var(--badge-outline-text)';
 		},
 		getFontWeight() {
 			return '500';

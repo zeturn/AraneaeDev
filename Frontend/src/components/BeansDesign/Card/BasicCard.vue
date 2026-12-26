@@ -10,8 +10,8 @@
   -->
 
 <template>
-	<div :style="{ borderColor: borderColor || colors.yellowGreen }" class="card">
-		<h2 :style="{ color: titleColor || 'gray-900' }" class="card-title">{{ title }}</h2>
+	<div :style="{ borderColor: borderColor || 'var(--card-border)' }" class="card">
+		<h2 :style="{ color: titleColor || 'var(--card-title)' }" class="card-title">{{ title }}</h2>
 		<p class="card-description">{{ description }}</p>
 		<div class="card-content">
 			<slot></slot>
@@ -44,16 +44,13 @@ export default {
 			required: false,
 			default: ''
 		}
-	},
-	data() {
-		return {colors};
 	}
 };
 </script>
 
 <style scoped>
 .card {
-	background-color: white;
+	background-color: rgb(var(--c-surface));
 	border-radius: 8px;
 	padding: 1rem;
 	border-width: 2px;
@@ -63,12 +60,12 @@ export default {
 .card-title {
 	font-size: 1.125rem;
 	font-weight: 600;
-	color: #1f2937;
+	color: var(--card-title);
 }
 
 .card-description {
 	font-size: 0.875rem;
-	color: #6b7280;
+	color: var(--card-description);
 	margin-top: 0.25rem;
 }
 

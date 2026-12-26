@@ -42,10 +42,10 @@ export default {
 	},
 	methods: {
 		getBackgroundColor() {
-			return '#eaf6df';
+			return 'var(--badge-bg)';
 		},
 		getColor() {
-			return '#365314';
+			return 'var(--badge-text)';
 		},
 		getFontWeight() {
 			return '500';

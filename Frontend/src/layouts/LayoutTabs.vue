@@ -224,6 +224,6 @@ watch(() => route.path, changeCurTab, {
   right: 0;
   padding: 12px;
   cursor: pointer;
-  color: #999;
+  color: var(--layout-muted);
 }
 </style>

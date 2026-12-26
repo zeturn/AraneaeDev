@@ -148,8 +148,8 @@ onMounted(fetchWorkplace);
 
 <style scoped>
 .workplace-settings-panel {
-	background: #f8fafc;
-	border: 1px solid #e2e8f0;
+	background: var(--field-focus);
+	border: 1px solid var(--app-border);
 	box-shadow: none;
 }
 

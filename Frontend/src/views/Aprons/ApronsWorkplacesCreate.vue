@@ -166,7 +166,7 @@ onMounted(async () => {
 :deep(.araneae-select .el-select__wrapper) {
 	border: none;
 	box-shadow: none;
-	background: #f3f4f6;
+	background: var(--field-bg);
 	border-radius: 12px;
 	padding: 9px 12px;
 	min-height: 48px;
@@ -174,24 +174,24 @@ onMounted(async () => {
 
 :deep(.araneae-select .el-select__wrapper.is-focused) {
 	box-shadow: 0 0 0 2px var(--focus);
-	background: #f8fafc;
+	background: var(--field-focus);
 }
 
 :deep(.araneae-select .el-select__placeholder) {
-	color: #94a3b8;
+	color: var(--workplace-placeholder);
 }
 
 :deep(.araneae-select-popper.el-popper) {
 	border: none;
 	border-radius: 14px;
-	box-shadow: 0 14px 36px -24px rgba(15, 23, 42, 0.38);
+	box-shadow: var(--shadow-popover);
 	overflow: hidden;
 	padding: 6px;
 }
 
 :deep(.araneae-select-popper .el-select-dropdown__item) {
 	border-radius: 10px;
-	color: #334155;
+	color: var(--field-option);
 	font-size: 13px;
 	line-height: 34px;
 	height: 34px;
@@ -199,12 +199,12 @@ onMounted(async () => {
 }
 
 :deep(.araneae-select-popper .el-select-dropdown__item.hover) {
-	background: #f1f5f9;
+	background: var(--workplace-hover);
 }
 
 :deep(.araneae-select-popper .el-select-dropdown__item.selected) {
-	background: #edf8f6;
-	color: #0f766e;
+	background: var(--field-selected);
+	color: var(--field-selected-text);
 	font-weight: 600;
 }
 </style>

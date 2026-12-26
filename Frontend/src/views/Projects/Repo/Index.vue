@@ -118,7 +118,7 @@ export default {
 }
 
 .repo-card-flat {
-	background-color: #f3f4f6;
+	background-color: var(--field-bg);
 	box-shadow: none;
 }
 </style>

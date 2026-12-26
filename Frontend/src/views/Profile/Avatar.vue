@@ -1,6 +1,6 @@
 <template>
   <Aprons>
-    <div class="mx-auto flex max-w-3xl flex-col items-center rounded-2xl bg-[#F8FAFC] p-6">
+    <div class="mx-auto flex max-w-3xl flex-col items-center rounded-2xl bg-slate-50 p-6">
       <h2 class="mb-6 text-2xl font-semibold text-gray-800">{{ $t('头像管理') }}</h2>
 
       <div v-if="avatarUrl" class="mb-4">

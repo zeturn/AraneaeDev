@@ -1,7 +1,7 @@
 <template>
   <Aprons>
     <div class="mx-auto max-w-5xl space-y-6 p-1 md:p-2">
-      <header class="rounded-2xl bg-[#F8FAFC] p-6">
+      <header class="rounded-2xl bg-slate-50 p-6">
         <h1 class="text-2xl font-semibold text-slate-900">{{ $t('个人信息') }}</h1>
         <p class="mt-2 text-sm text-slate-500">{{ $t('查看账号详情、组织归属和认证状态。') }}</p>
       </header>
@@ -14,7 +14,7 @@
       </p>
 
       <section class="grid gap-6 lg:grid-cols-3">
-        <article class="rounded-2xl bg-[#F8FAFC] p-6">
+        <article class="rounded-2xl bg-slate-50 p-6">
           <div class="relative mx-auto mb-4 w-fit cursor-pointer group" @click="goToProfileAvatar">
             <img
               v-if="avatarUrl"
@@ -41,7 +41,7 @@
           <button class="btn-primary mt-4 w-full py-2" @click="goToProfileAvatar">{{ $t('管理头像') }}</button>
         </article>
 
-        <article class="rounded-2xl bg-[#F8FAFC] p-6 lg:col-span-2">
+        <article class="rounded-2xl bg-slate-50 p-6 lg:col-span-2">
           <h2 class="text-lg font-semibold text-slate-900">{{ $t('账号详情') }}</h2>
           <dl class="mt-4 grid gap-4 sm:grid-cols-2">
             <div class="rounded-xl bg-slate-100 p-3">
@@ -75,7 +75,7 @@
       </section>
 
       <section class="grid gap-6 md:grid-cols-2">
-        <article class="rounded-2xl bg-[#F8FAFC] p-6">
+        <article class="rounded-2xl bg-slate-50 p-6">
           <h2 class="text-lg font-semibold text-slate-900">{{ $t('组织归属') }}</h2>
           <div class="mt-4 grid grid-cols-2 gap-3">
             <div class="rounded-xl bg-slate-100 p-3">
@@ -111,7 +111,7 @@
           </div>
         </article>
 
-        <article class="rounded-2xl bg-[#F8FAFC] p-6">
+        <article class="rounded-2xl bg-slate-50 p-6">
           <h2 class="text-lg font-semibold text-slate-900">{{ $t('认证信息') }}</h2>
           <dl class="mt-4 space-y-3 text-sm">
             <div>

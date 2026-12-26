@@ -149,8 +149,8 @@ onBeforeUnmount(() => {
   min-height: 46px;
   border: none;
   border-radius: 12px;
-  background: #f3f4f6;
-  color: #1f2a37;
+  background: var(--field-bg);
+  color: var(--field-text);
   display: inline-flex;
   align-items: center;
   justify-content: space-between;
@@ -163,11 +163,11 @@ onBeforeUnmount(() => {
 
 .l-select-trigger:hover,
 .l-select-trigger.is-open {
-  background: #eef2f7;
+  background: var(--field-hover);
 }
 
 .l-select-trigger:focus-visible {
-  outline: 2px solid #2dd4bf;
+  outline: 2px solid var(--select-focus);
   outline-offset: 1px;
 }
 
@@ -178,20 +178,20 @@ onBeforeUnmount(() => {
 }
 
 .l-select-label.is-placeholder {
-  color: #64748b;
+  color: var(--field-muted);
 }
 
 .l-select-arrow {
   width: 1rem;
   height: 1rem;
-  color: #64748b;
+  color: var(--field-muted);
   flex-shrink: 0;
   transition: transform 0.2s ease, color 0.2s ease;
 }
 
 .l-select-arrow.is-open {
   transform: rotate(180deg);
-  color: #475569;
+  color: var(--muted-action);
 }
 
 .l-select-menu {
@@ -201,7 +201,7 @@ onBeforeUnmount(() => {
   right: 0;
   border: none;
   border-radius: 14px;
-  background: #f8fafc;
+  background: var(--field-focus);
   box-shadow: none;
   padding: 0.45rem;
   margin: 0;
@@ -215,7 +215,7 @@ onBeforeUnmount(() => {
   border: none;
   border-radius: 10px;
   background: transparent;
-  color: #334155;
+  color: var(--field-option);
   text-align: left;
   font-size: 0.875rem;
   line-height: 1.3;
@@ -224,18 +224,18 @@ onBeforeUnmount(() => {
 }
 
 .l-select-option:hover {
-  background: rgba(20, 184, 166, 0.14);
-  color: #0f766e;
+  background: var(--select-hover-bg);
+  color: var(--field-selected-text);
 }
 
 .l-select-option.is-selected {
-  background: rgba(20, 184, 166, 0.2);
-  color: #0f766e;
+  background: var(--select-selected-bg);
+  color: var(--field-selected-text);
 }
 
 .l-select-option.is-disabled {
   cursor: not-allowed;
-  color: #64748b;
+  color: var(--field-muted);
 }
 
 .l-select-pop-enter-active,

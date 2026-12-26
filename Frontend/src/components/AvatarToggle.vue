@@ -18,7 +18,7 @@
 
     <div
       v-if="menuOpen"
-      class="absolute right-0 z-50 mt-2 w-60 rounded-xl border border-slate-200 bg-white p-2 shadow-lg"
+      class="absolute right-0 z-50 mt-2 w-72 rounded-xl border border-slate-200 bg-white p-2 shadow-lg"
       role="menu"
     >
       <div class="border-b border-slate-100 px-3 pb-3 pt-2">
@@ -41,6 +41,15 @@
           >
             {{ item.label }}
           </button>
+        </div>
+      </div>
+      <div class="flex items-center justify-between gap-3 border-b border-slate-100 px-3 py-2">
+        <span class="text-sm text-slate-700">{{ $t('外观') }}</span>
+        <div class="flex rounded-md bg-slate-100 p-0.5" role="group" :aria-label="$t('外观')">
+          <button v-for="item in themes" :key="item.value" type="button" role="menuitemradio" :aria-checked="themeChoice === item.value"
+                  class="whitespace-nowrap rounded px-2 py-1 text-xs transition"
+                  :class="themeChoice === item.value ? 'bg-white font-medium text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-800'"
+                  @click="setTheme(item.value)">{{ $t(item.label) }}</button>
         </div>
       </div>
       <div class="mt-1 space-y-1">
@@ -71,6 +80,9 @@ import ApiService from '@/services/ApiService';
 import SmallAvatar from '@/components/SmallAvatar.vue';
 import { useI18n } from '@/i18n';
 import { getAccessToken } from '@/utils/authStorage';
+import {themeChoice, setTheme} from '@/utils/theme.js';
+
+const themes = [{value: 'system', label: '跟随系统'}, {value: 'light', label: '浅色'}, {value: 'dark', label: '深色'}];
 
 const { locale, setLocale, availableLocales } = useI18n();
 const menuOpen = ref(false);

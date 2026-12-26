@@ -1,7 +1,7 @@
 <!-- 与 HashSlip 的“#”同一套方块图标；public/favicon.svg 是同一个图形。 -->
 <template>
-  <svg viewBox="0 0 32 32" :width="size" :height="size" class="shrink-0 text-blue-600" aria-hidden="true">
-    <rect width="32" height="32" rx="8" fill="currentColor" />
+  <svg viewBox="0 0 32 32" :width="size" :height="size" class="shrink-0" aria-hidden="true">
+    <rect width="32" height="32" rx="8" fill="var(--brand-mark)" />
     <path
       transform="translate(16 16) scale(.88) translate(-16 -16)"
       fill="none"

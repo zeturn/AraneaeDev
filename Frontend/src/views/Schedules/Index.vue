@@ -21,7 +21,7 @@
 						<div class="flex flex-wrap items-center gap-3">
 							<button
 								class="btn-ghost px-4 py-2 text-sm font-medium"
-								:style="{ color: schedule.enabled ? '#c2410c' : '#15803d' }"
+								:style="{ color: schedule.enabled ? 'var(--schedule-state-a)' : 'var(--schedule-state-b)' }"
 								:disabled="actionLoading"
 								@click="toggleScheduleEnabled"
 							>

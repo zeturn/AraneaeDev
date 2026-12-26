@@ -47,7 +47,7 @@
 					<div
 						v-for="task in sortedTasks"
 						:key="task.id"
-						class="group rounded-xl bg-[#F9FAFB] p-6 hover:bg-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-default"
+						class="group rounded-xl bg-raised p-6 hover:bg-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-default"
 					>
 						<h3 class="font-bold text-lg text-gray-800">{{ task.name }}</h3>
 						<p class="text-sm text-gray-500 mt-1">{{ task.description }}</p>

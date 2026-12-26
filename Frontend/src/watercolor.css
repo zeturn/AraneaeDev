@@ -18,14 +18,14 @@
   --wc-border-strong: var(--wc-neutral-300);
 
   /* 沿用 Araneae 绿色品牌强调色 */
-  --wc-mode-accent: #166534;
-  --wc-mode-accent-hover: #14532d;
-  --wc-mode-accent-active: #14532d;
-  --wc-mode-accent-subtle: #dcfce7;
+  --wc-mode-accent: var(--accent);
+  --wc-mode-accent-hover: var(--accent-strong);
+  --wc-mode-accent-active: var(--accent-strong);
+  --wc-mode-accent-subtle: var(--field-accent-soft);
   --wc-mode-on-accent: #ffffff;
-  --wc-primary-600: #166534;
-  --wc-primary-700: #14532d;
-  --wc-primary-800: #14532d;
+  --wc-primary-600: var(--accent);
+  --wc-primary-700: var(--accent-strong);
+  --wc-primary-800: var(--accent-strong);
   --wc-primary-400: #4ade80;
 }
 
