@@ -672,6 +672,9 @@ func normalizePublishedAt(raw string) string {
 		time.RFC822Z,
 		time.RFC822,
 		time.RFC850,
+		// RFC 822 years have two digits; CISA and Intel feeds still use them.
+		"Mon, 2 Jan 06 15:04:05 -0700",
+		"Mon, 2 Jan 06 15:04:05 MST",
 		"2006-01-02 15:04:05 -0700 MST",
 		"2006-01-02 15:04:05 -0700",
 	} {

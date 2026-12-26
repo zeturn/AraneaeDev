@@ -87,6 +87,15 @@ func TestNormalizePublishedAtCanonicalizesRSSAndRejectsUndatedValues(t *testing.
 	if got := normalizePublishedAt("2026-07-28T06:33:26Z"); got != "2026-07-28T06:33:26Z" {
 		t.Fatalf("Atom date normalized to %q", got)
 	}
+	for raw, want := range map[string]string{
+		"Wed, 23 Dec 26 12:00:00 +0000": "2026-12-23T12:00:00Z",
+		"Mon, 23 Nov 26 16:30:00 -0500": "2026-11-23T21:30:00Z",
+		"Wed, 2 Dec 26 12:00:00 GMT":    "2026-12-02T12:00:00Z",
+	} {
+		if got := normalizePublishedAt(raw); got != want {
+			t.Fatalf("two-digit year %q normalized to %q, want %q", raw, got, want)
+		}
+	}
 	if got := normalizePublishedAt("not a date"); got != "" {
 		t.Fatalf("invalid date normalized to %q", got)
 	}
