@@ -85,7 +85,7 @@ const active = computed(() => [...runs.values()]
   .sort((a, b) => Date.parse(a.created_at) - Date.parse(b.created_at)));
 const activeTasks = computed(() => new Set(active.value.map(run => run.task_id)));
 
-const sources = computed(() => tasks.value.map(task => {
+const sources = computed(() => tasks.value.filter(task => task.enabled !== false).map(task => {
   const run = latest.value[task.id];
   return {id: task.id, name: task.name, task, run, result: run ? outcome(run, now.value) : {kind: 'none'} as any};
 }).sort((a, b) => a.name.localeCompare(b.name)));
@@ -105,7 +105,7 @@ const tiles = computed(() => {
     {label: t('进行中'), value: active.value.length, hint: active.value[0] ? nameOf.value.get(active.value[0].task_id) || '' : t('当前空闲')},
     {label: t('10 分钟内完成'), value: done.length, hint: t('其中 {n} 次内容没有变化', {n: results.filter(r => r.kind === 'same').length})},
     {label: t('10 分钟内抓到条目'), value: results.reduce((sum, r) => sum + (r.items || 0), 0).toLocaleString(), hint: t('含之前抓过的')},
-    {label: t('抓不到的来源'), value: problems.value.length, hint: t('共 {n} 个来源', {n: tasks.value.length}), bad: problems.value.length > 0},
+    {label: t('抓不到的来源'), value: problems.value.length, hint: t('共 {n} 个来源', {n: sources.value.length}), bad: problems.value.length > 0},
   ];
 });
 
