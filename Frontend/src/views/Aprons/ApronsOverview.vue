@@ -365,7 +365,7 @@ const legend = computed(() => [
       </div>
     </section>
 
-    <dialog ref="dialog" class="w-[min(680px,92vw)] rounded-xl border border-slate-200 p-5 backdrop:bg-black/40" @click.self="dialog?.close()" @close="chosen = null">
+    <dialog ref="dialog" class="w-[min(680px,92vw)] rounded-xl border border-slate-200 bg-white p-5 backdrop:bg-black/40" @click.self="dialog?.close()" @close="chosen = null">
       <template v-if="chosen">
         <div class="flex items-start gap-3">
           <div class="min-w-0 flex-1">

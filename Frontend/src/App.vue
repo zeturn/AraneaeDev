@@ -10,7 +10,7 @@
   -->
 
 <template>
-  <ThemeProvider :default-mode="'system'" storage-key="theme">
+  <ThemeProvider :mode="themeChoice">
     <LocaleProvider>
       <div id="app" class="h-screen w-full overflow-x-hidden">
         <router-view></router-view>
@@ -23,6 +23,7 @@
 
 <script lang="ts" setup>
 import { ThemeProvider, LocaleProvider } from '@zeturn/watercolor-vue'
+import { themeChoice } from '@/utils/theme.js'
 import useRouteCache from '@/hooks/useRouteCache'
 import NotificationContainer from '@/components/BeansDesign/Notification/NotificationContainer.vue';
 

@@ -277,6 +277,7 @@ const recolorCharts = () => {
   const options = {
     color: [used, seriesTrack],
     textStyle: {color: dark ? text : undefined},
+    series: [{label: {color: dark ? text : '#333', textBorderWidth: 0}}],
     tooltip: {
       backgroundColor: dark ? vars.getPropertyValue('--chart-tooltip-bg').trim() : '#fff',
       borderColor: dark ? vars.getPropertyValue('--chart-tooltip-border').trim() : undefined,

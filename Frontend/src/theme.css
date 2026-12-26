@@ -49,7 +49,7 @@
   --select-focus: #2dd4bf; --select-hover-bg: rgb(20 184 166 / .14); --select-selected-bg: rgb(20 184 166 / .2); --field-bg: #f3f4f6; --field-text: #1f2a37; --field-muted: #64748b; --field-option: #334155; --field-button: #e5e7eb; --field-button-hover: #dbe2ea; --field-selected: #edf8f6; --field-selected-text: #0f766e; --field-hover-option: #f3f6fa; --field-disabled: #94a3b8; --field-disabled-bg: #f8fafc; --field-accent-soft: #dcfce7; --field-accent-selected: #bbf7d0; --muted-action: #475569; --tag-bg: #eaf6df; --tag-text: #365314; --field-hover: #eef2f7; --field-focus: #f8fafc; --run-selected-bg: #f1f5f9; --run-selected-border: #94a3b8; --file-outline: #14b8a6; --workplace-hover: #f1f5f9; --workplace-placeholder: #94a3b8; --login-error-outline: #ef4444; --focus-ring: #86efac;
   --status-active: #2563eb; --status-muted: #64748b; --status-warning: #b45309; --status-danger: #b42318; --shadow-popover: 0 14px 36px -24px rgba(15, 23, 42, .38); --error-bg: #fef2f2; --status-success: #15803d; --accent: #166534; --accent-strong: #14532d; --danger: #b42318; --solid-accent-bg: #166534; --solid-muted-bg: #475569; --solid-danger-bg: #b42318; --raised: #f9fafb; --brand-mark: #2563eb;
 }
-.dark {
+html.dark {
   color-scheme: dark;
   --c-surface: 23 33 44; --c-black: 0 0 0;
   --c-slate-50: 28 40 52; --c-slate-100: 36 50 64; --c-slate-200: 47 61 75; --c-slate-300: 82 98 115; --c-slate-400: 116 134 154; --c-slate-500: 148 163 184; --c-slate-600: 175 188 203; --c-slate-700: 195 207 218; --c-slate-800: 214 223 232; --c-slate-900: 230 237 244; --c-slate-950: 241 245 249;
@@ -103,7 +103,7 @@
 .dark .auth-background { background-image: linear-gradient(115deg, #111d2a, #1b2633 52%, #202b38); }
 .dark .auth-card { background-color: rgb(23 33 44 / .94); color: #e6edf4; border: 1px solid #3b4a59; }
 .dark select:not([multiple]):not([size]), .dark select[size='1'] { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 20 20' fill='none'%3E%3Cpath d='M6 8L10 12L14 8' stroke='%23c3cfda' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
-.dark {
+html.dark {
   --el-bg-color: #17212c; --el-bg-color-page: #0f1720; --el-bg-color-overlay: #202d39;
   --el-text-color-primary: #e6edf4; --el-text-color-regular: #d4dee8; --el-text-color-secondary: #b8c5d2; --el-text-color-placeholder: #94a3b8; --el-text-color-disabled: #64748b;
   --el-border-color: #3b4a59; --el-border-color-light: #344351; --el-border-color-lighter: #2f3d4b; --el-border-color-extra-light: #293744; --el-border-color-dark: #526273; --el-border-color-darker: #64748b;
@@ -116,7 +116,7 @@
   --el-date-editor-bg-color: #202d39; --el-datepicker-bg-color: #17212c; --el-datepicker-text-color: #d4dee8; --el-datepicker-off-text-color: #64748b; --el-datepicker-header-text-color: #e6edf4; --el-datepicker-inrange-bg-color: #203a31; --el-datepicker-inrange-hover-bg-color: #294838;
 }
 /* Watercolor semantic tokens use the same app surfaces and contrast colors. */
-.dark {
+html.dark {
   --wc-mode-canvas: var(--app-bg);
   --wc-mode-raised: #17212c;
   --wc-mode-subtle: #202d39;
