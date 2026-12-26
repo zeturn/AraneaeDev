@@ -12,7 +12,8 @@
         </button>
 
         <div class="min-w-0">
-          <div class="flex items-baseline gap-2">
+          <div class="flex items-center gap-2">
+            <BrandLogo :size="22" />
             <h1 class="text-lg font-semibold text-blue-600">Araneae</h1>
           </div>
 
@@ -41,7 +42,9 @@
   </header>
 </template>
 
-<script lang="ts" setup>import { useI18n } from '@/i18n';
+<script lang="ts" setup>
+import BrandLogo from '@/components/BrandLogo.vue'
+import { useI18n } from '@/i18n';
 const { t } = useI18n();
 
 import {computed} from 'vue';
