@@ -1,5 +1,6 @@
 <!-- Live view of the crawlers: what is being fetched now, and what each source last returned. -->
 <script lang="ts" setup>
+import {useRoute} from 'vue-router';
 import {computed, nextTick, onBeforeUnmount, onMounted, reactive, ref} from 'vue';
 import ApiService from '@/services/ApiService.js';
 import Aprons from '@/views/Aprons/Aprons.vue';
@@ -61,6 +62,9 @@ async function loadSources() {
 let stopped = false;
 let timer = 0;
 let sourcesAt = 0;
+// Orion links to one source with ?task=<id>.
+const route = useRoute();
+let asked = typeof route.query.task === 'string' ? route.query.task : '';
 async function poll() {
   if (!document.hidden) {
     try {
@@ -71,6 +75,10 @@ async function poll() {
       await loadRuns();
       error.value = '';
       loaded.value = true;
+      if (asked) {
+        open(asked);
+        asked = '';
+      }
     } catch (e: any) {
       error.value = e?.response?.status ? `HTTP ${e.response.status}` : (e?.message || String(e));
     }
@@ -225,9 +233,9 @@ const chosen = ref<any>(null);
 const history = ref<any[] | null>(null);
 const historyError = ref('');
 async function open(taskId: string) {
-  const source = sources.value.find(item => item.id === taskId);
-  if (!source) return;
-  chosen.value = source.task;
+  const task = tasks.value.find(item => item.id === taskId);
+  if (!task) return;
+  chosen.value = task;
   history.value = null;
   historyError.value = '';
   await nextTick();
@@ -294,7 +302,7 @@ const legend = computed(() => [
           <div class="mt-0.5 text-slate-500">{{ clock(tip.run.created_at) }} · {{ tookOf(tip.run) }}</div>
         </div>
       </div>
-      <p class="mt-1 text-xs text-slate-500">{{ $t('每条横线是一次抓取，浅色部分是排队时间，进行中的包含排队。点一条看这个来源的历史。') }}</p>
+      <p class="mt-1 text-xs text-slate-500">{{ $t('这里画的是最近 10 分钟的全部抓取，大多已经抓完；只有右端碰到竖线、正在闪动的才是进行中。浅色部分是排队时间。点一条看这个来源的历史。') }}</p>
     </section>
 
     <div class="mb-4 grid grid-cols-1 gap-4 lg:grid-cols-2">

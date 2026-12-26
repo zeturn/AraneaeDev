@@ -27,7 +27,7 @@ export default {
   "实时，每 3 秒刷新": "Live, refreshes every 3 seconds",
   "连接中": "Connecting",
   "最近 10 分钟的抓取": "Fetches in the last 10 minutes",
-  "每条横线是一次抓取，浅色部分是排队时间，进行中的包含排队。点一条看这个来源的历史。": "Each bar is one fetch; the pale part is time spent waiting, which is included while in progress. Click a bar to see that source's history.",
+  "这里画的是最近 10 分钟的全部抓取，大多已经抓完；只有右端碰到竖线、正在闪动的才是进行中。浅色部分是排队时间。点一条看这个来源的历史。": "These are all fetches of the last 10 minutes, and most are finished; only the pulsing bars that touch the line on the right are in progress. The pale part is time spent waiting. Click a bar to see that source's history.",
   "即将开始": "Starting next",
   "没有启用的定时计划": "No schedule is enabled",
   "{n} 后": "in {n}",
