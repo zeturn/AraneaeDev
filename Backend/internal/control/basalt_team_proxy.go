@@ -15,6 +15,8 @@ import (
 	"github.com/gofiber/fiber/v2"
 )
 
+var errBasaltUserNotFound = errors.New("user not found in BasaltPass tenant")
+
 func (a *App) basaltS2SCredentials() (string, string, error) {
 	clientID := strings.TrimSpace(a.cfg.BasaltClientID)
 	clientSecret := strings.TrimSpace(a.cfg.BasaltClientSecret)
@@ -135,7 +137,7 @@ func (a *App) basaltLookupUserIDByEmail(email string) (uint, error) {
 	data := toMap(payload["data"])
 	users := toAnySlice(data["users"])
 	if len(users) == 0 {
-		return 0, errors.New("user not found in BasaltPass tenant")
+		return 0, errBasaltUserNotFound
 	}
 	first := toMap(users[0])
 	rawID := first["id"]
@@ -159,8 +161,8 @@ func (a *App) basaltLookupUserIDByEmail(email string) (uint, error) {
 func (a *App) basaltGetUserTeams(email string) ([]fiber.Map, error) {
 	userID, err := a.basaltLookupUserIDByEmail(email)
 	if err != nil {
-		if strings.Contains(err.Error(), "user not found in BasaltPass tenant") {
-			return a.basaltListTeams()
+		if errors.Is(err, errBasaltUserNotFound) {
+			return []fiber.Map{}, nil
 		}
 		return nil, err
 	}
@@ -187,28 +189,27 @@ func (a *App) basaltGetUserTeams(email string) ([]fiber.Map, error) {
 	return out, nil
 }
 
-func (a *App) basaltListTeams() ([]fiber.Map, error) {
-	payload, err := a.basaltS2SGet("/api/v1/s2s/teams", nil)
+// requireTeamAccess lets administrators and the members of a team through. For
+// everybody else the team does not exist, so its number gives nothing away.
+func (a *App) requireTeamAccess(c *fiber.Ctx, teamID string) error {
+	role, _ := c.Locals("role").(string)
+	if isAdminRole(role) {
+		return nil
+	}
+	email, _ := c.Locals("email").(string)
+	if strings.TrimSpace(email) == "" {
+		return fiber.NewError(fiber.StatusNotFound, "team not found")
+	}
+	teams, err := a.basaltGetUserTeams(email)
 	if err != nil {
-		return nil, err
+		return fiber.NewError(fiber.StatusBadGateway, err.Error())
 	}
-	data := toMap(payload["data"])
-	items := toAnySlice(data["teams"])
-	out := make([]fiber.Map, 0, len(items))
-	for _, item := range items {
-		row := toMap(item)
-		out = append(out, fiber.Map{
-			"id":            row["id"],
-			"name":          row["name"],
-			"description":   row["description"],
-			"join_able":     false,
-			"is_personal":   false,
-			"members_count": row["member_count"],
-			"created_at":    row["created_at"],
-			"updated_at":    row["updated_at"],
-		})
+	for _, team := range teams {
+		if fmt.Sprint(team["id"]) == teamID {
+			return nil
+		}
 	}
-	return out, nil
+	return fiber.NewError(fiber.StatusNotFound, "team not found")
 }
 
 func (a *App) basaltCreateTeam(name, description, ownerEmail string) (fiber.Map, error) {
