@@ -3,7 +3,6 @@
     <div class="mx-auto max-w-5xl space-y-6 p-1 md:p-2">
       <header class="rounded-2xl bg-slate-50 p-6">
         <h1 class="text-2xl font-semibold text-slate-900">{{ $t('个人信息') }}</h1>
-        <p class="mt-2 text-sm text-slate-500">{{ $t('查看账号详情、组织归属和认证状态。') }}</p>
       </header>
 
       <p

@@ -14,6 +14,13 @@
 import {ref, onMounted} from "vue";
 import Aprons from "@/views/Aprons/Aprons.vue";
 import ApiService from "@/services/ApiService";
+import {useI18n} from "@/i18n";
+import {useTable} from "@/composables/useTable.js";
+import TableFilterButton from "@/components/TableFilterButton.vue";
+import TableFilter from "@/components/TableFilter.vue";
+import TablePager from "@/components/TablePager.vue";
+
+const {t} = useI18n();
 
 interface CPUInfo {
 	cpu_count: number | string;
@@ -42,6 +49,21 @@ interface Node {
 }
 
 const nodes = ref<Node[]>([]);
+
+const nodeList = useTable(nodes, {
+	filters: () => [
+		{ name: 'status', label: t('状态') },
+	],
+	text: (node: Node) => [
+		node.name,
+		node.description,
+		node.status,
+		node.id,
+		node.ip_address,
+		node.port,
+		node.HDID,
+	].filter(Boolean).join(' '),
+});
 
 /**
  * 获取节点列表
@@ -120,29 +142,38 @@ onMounted(fetchNodes);
 
 <template>
 	<Aprons>
-		<div class="flex items-center mb-6">
+		<div class="flex flex-wrap items-center gap-2 mb-6">
 			<h1 class="text-gray-500 text-3xl m-2">{{ $t('节点管理') }}</h1>
-			<RouterLink
-				class="ml-auto rounded text-blue-600 hover:bg-gray-200 p-2"
-				to="/aprons/nodes/running"
-			>
-				{{ $t('进行中任务') }}
-			</RouterLink>
-			<RouterLink
-				v-if="nodes.length"
-				class="rounded text-green-600 hover:bg-gray-200 p-2"
-				to="/aprons/node/create"
-			>
-				{{ $t('创建节点') }}
-			</RouterLink>
+			<div class="ml-auto flex items-center gap-2">
+				<TableFilterButton v-if="nodes.length" :list="nodeList" :title="$t('节点管理')" />
+				<RouterLink
+					class="rounded text-blue-600 hover:bg-gray-200 p-2"
+					to="/aprons/nodes/running"
+				>
+					{{ $t('进行中任务') }}
+				</RouterLink>
+				<RouterLink
+					v-if="nodes.length"
+					class="rounded text-green-600 hover:bg-gray-200 p-2"
+					to="/aprons/node/create"
+				>
+					{{ $t('创建节点') }}
+				</RouterLink>
+			</div>
 		</div>
 
-		<div v-if="nodes.length" class="grid gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
-			<div
-				v-for="node in nodes"
-				:key="node.id"
-				class="p-2  rounded-lg bg-raised transition-all hover:bg-gray-200"
-			>
+		<TableFilter v-if="nodes.length" :list="nodeList" />
+
+		<template v-if="nodes.length">
+			<div v-if="nodeList.total === 0" class="py-12 text-center text-sm text-gray-500">
+				{{ $t('没有符合条件的记录') }}
+			</div>
+			<div v-else class="grid gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
+				<div
+					v-for="node in nodeList.rows"
+					:key="node.id"
+					class="p-2  rounded-lg bg-raised transition-all hover:bg-gray-200"
+				>
 				<RouterLink :to="`/aprons/nodes/${node.id}`" class="block p-6">
 					<div class="flex justify-between items-start">
 						<h2 class="text-xl font-semibold text-gray-800 truncate">{{ node.name }}</h2>
@@ -181,7 +212,9 @@ onMounted(fetchNodes);
 					</div>
 				</RouterLink>
 			</div>
-		</div>
+			</div>
+			<TablePager :list="nodeList" />
+		</template>
 		<div v-else class="flex flex-col items-center justify-center h-full">
 			<p class="text-gray-500 text-lg">{{ $t('还没有节点') }}</p>
 			<RouterLink

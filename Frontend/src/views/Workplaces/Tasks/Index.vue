@@ -14,40 +14,49 @@
 		<Task>
 			<section class="space-y-4">
 				<div class="surface-panel">
-					<div class="mb-4 flex flex-wrap items-center gap-3">
-						<label for="sort" class="text-sm font-medium text-slate-700">{{ $t('排序') }}</label>
-						<select id="sort" v-model="sortKey" class="field-input max-w-[220px]">
-							<option value="name">{{ $t('名称') }}</option>
-							<option value="node_queue">{{ $t('节点队列') }}</option>
-							<option value="created_at">{{ $t('创建时间') }}</option>
-							<option value="enabled">{{ $t('状态') }}</option>
-						</select>
-						<button class="btn-muted" @click="toggleSortOrder">{{ sortOrderLabel }}</button>
-						<span class="text-sm text-slate-500">{{ notice }}</span>
+					<div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+						<div class="flex flex-wrap items-center gap-3">
+							<label for="sort" class="text-sm font-medium text-slate-700">{{ $t('排序') }}</label>
+							<select id="sort" v-model="sortKey" class="field-input max-w-[220px] !py-2 !pr-9">
+								<option value="name">{{ $t('名称') }}</option>
+								<option value="node_queue">{{ $t('节点队列') }}</option>
+								<option value="created_at">{{ $t('创建时间') }}</option>
+								<option value="enabled">{{ $t('状态') }}</option>
+							</select>
+							<button class="btn-muted !py-2" @click="toggleSortOrder">{{ sortOrderLabel }}</button>
+							<span class="text-sm text-slate-500">{{ notice }}</span>
+						</div>
+						<TableFilterButton v-if="tasks.length > 0" :list="taskList" :title="$t('任务')" />
 					</div>
 
+					<TableFilter v-if="tasks.length > 0" :list="taskList" />
+
 					<div v-if="tasks.length === 0" class="py-6 text-sm text-slate-500">{{ $t('没有可用任务。') }}</div>
-					<div v-else class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-						<article v-for="task in sortedTasks" :key="task.id" class="surface-card space-y-3">
-							<header class="space-y-1">
-								<h3 class="text-base font-semibold text-slate-900">{{ task.name || 'untitled-task' }}</h3>
-								<p class="text-xs text-slate-500">ID: {{ task.id }}</p>
-							</header>
-						<div class="flex flex-wrap gap-2 text-xs">
-							<span class="tag-pill">{{ task.type === 'rss' ? 'RSS' : task.type === 'api' ? 'JSON API' : '爬虫' }}</span>
-							<span class="tag-pill">队列: {{ task.node_queue || 'default' }}</span>
-							<span class="tag-pill">{{ task.enabled ? '已启用' : '已禁用' }}</span>
+					<div v-else-if="taskList.total === 0" class="py-6 text-sm text-slate-500">{{ $t('没有符合条件的记录') }}</div>
+					<template v-else>
+						<div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+							<article v-for="task in taskList.rows" :key="task.id" class="surface-card space-y-3">
+								<header class="space-y-1">
+									<h3 class="text-base font-semibold text-slate-900">{{ task.name || 'untitled-task' }}</h3>
+									<p class="text-xs text-slate-500">ID: {{ task.id }}</p>
+								</header>
+								<div class="flex flex-wrap gap-2 text-xs">
+									<span class="tag-pill">{{ taskTypeLabel(task.type) }}</span>
+									<span class="tag-pill">{{ $t('队列:') }} {{ task.node_queue || 'default' }}</span>
+									<span class="tag-pill">{{ task.enabled ? $t('已启用') : $t('已禁用') }}</span>
+								</div>
+								<p class="text-xs text-slate-500">{{ $t('创建时间') }}: {{ formatDate(task.created_at) }}</p>
+								<div class="flex flex-wrap gap-2 pt-1">
+									<button class="btn-primary" @click="runTaskOnce(task)">{{ $t('手动运行一次') }}</button>
+									<button class="btn-muted" @click="renameTask(task)">{{ $t('重命名') }}</button>
+									<button class="btn-muted" @click="openRuns(task)">{{ $t('运行记录') }}</button>
+									<button class="btn-muted" @click="openSettings(task)">{{ $t('设置') }}</button>
+									<button class="btn-danger" @click="removeTask(task)">{{ $t('删除') }}</button>
+								</div>
+							</article>
 						</div>
-							<p class="text-xs text-slate-500">创建时间: {{ formatDate(task.created_at) }}</p>
-							<div class="flex flex-wrap gap-2 pt-1">
-								<button class="btn-primary" @click="runTaskOnce(task)">{{ $t('手动运行一次') }}</button>
-								<button class="btn-muted" @click="renameTask(task)">{{ $t('重命名') }}</button>
-								<button class="btn-muted" @click="openRuns(task)">{{ $t('运行记录') }}</button>
-								<button class="btn-muted" @click="openSettings(task)">{{ $t('设置') }}</button>
-								<button class="btn-danger" @click="removeTask(task)">{{ $t('删除') }}</button>
-							</div>
-						</article>
-					</div>
+						<TablePager :list="taskList" />
+					</template>
 				</div>
 			</section>
 		</Task>
@@ -58,16 +67,54 @@
 import ApiService from "@/services/ApiService.js";
 import Task from "@/views/Workplaces/Tasks/Tasks.vue";
 import Workplace from "@/views/Workplaces/Workplace.vue";
+import { useTable } from '@/composables/useTable.js';
+import TableFilterButton from '@/components/TableFilterButton.vue';
+import TableFilter from '@/components/TableFilter.vue';
+import TablePager from '@/components/TablePager.vue';
 
 export default {
-	components: {Workplace, Task},
+	components: { Workplace, Task, TableFilterButton, TableFilter, TablePager },
 	data() {
 		return {
 			tasks: [],
 			notice: '',
 			sortKey: 'name',
 			sortOrder: 'asc',
+			taskList: null,
 		};
+	},
+	created() {
+		this.taskList = useTable(() => this.sortedTasks, {
+			filters: () => [
+				{
+					name: 'type',
+					label: this.$t('类型'),
+					get: (row) => this.taskTypeLabel(row.type),
+				},
+				{
+					name: 'node_queue',
+					label: this.$t('节点队列'),
+					get: (row) => row.node_queue || 'default',
+				},
+				{
+					name: 'enabled',
+					label: this.$t('状态'),
+					get: (row) => (row.enabled ? 'true' : 'false'),
+					options: [
+						{ value: 'true', label: this.$t('已启用') },
+						{ value: 'false', label: this.$t('已禁用') },
+					],
+				},
+			],
+			text: (row) => [
+				row.name,
+				row.id,
+				this.taskTypeLabel(row.type),
+				row.node_queue || 'default',
+				row.enabled ? this.$t('已启用') : this.$t('已禁用'),
+				this.formatDate(row.created_at),
+			].filter(Boolean).join(' '),
+		});
 	},
 	computed: {
 		sortedTasks() {
@@ -98,6 +145,9 @@ export default {
 		},
 	},
 	methods: {
+		taskTypeLabel(type) {
+			return type === 'rss' ? 'RSS' : type === 'api' ? 'JSON API' : this.$t('爬虫');
+		},
 		formatDate(value) {
 			if (!value) {
 				return '-';

@@ -22,12 +22,13 @@ const tabsList = computed(() => {
 
 
 <template>
-	<h1 class="text-gray-500 text-3xl m-4">
+	<h1
+		class="inline-block cursor-help text-gray-500 text-3xl m-4 underline decoration-dotted decoration-gray-300 underline-offset-4"
+		tabindex="0"
+		:title="$t('计划是自动化任务的基础，可以创建定时以及链式计划。')"
+	>
 		{{ $t('计划') }}
 	</h1>
-	<p class="text-gray-500 text-sm m-4">
-		{{ $t('计划是自动化任务的基础，可以创建定时以及链式计划。') }}
-	</p>
 	<Tabs :tabs="tabsList" class="m-4"/>
 	<slot>
 	</slot>

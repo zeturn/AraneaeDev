@@ -14,9 +14,7 @@
     <div class="mx-auto max-w-4xl px-4 pb-10">
       <div class="team-panel space-y-6">
         <header class="space-y-2">
-          <p class="text-xs uppercase tracking-wider text-slate-500">Team Settings</p>
-          <h1 class="text-2xl font-semibold text-slate-900">{{ form.name || '团队设置' }}</h1>
-          <p class="text-sm text-slate-500">{{ $t('管理团队名称、描述、加入策略与删除操作。') }}</p>
+          <h1 class="text-2xl font-semibold text-slate-900">{{ form.name || $t('团队设置') }}</h1>
         </header>
 
         <div class="grid gap-4 md:grid-cols-2">

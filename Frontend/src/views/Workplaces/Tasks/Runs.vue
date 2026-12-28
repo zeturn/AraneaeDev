@@ -5,13 +5,12 @@
 				<div class="surface-panel space-y-6">
 					<header class="flex flex-wrap items-center justify-between gap-3">
 						<div>
-							<p class="text-xs uppercase tracking-wider text-slate-500">Task Runs</p>
 							<h1 class="text-2xl font-semibold text-slate-900">{{ $t('运行记录与输出') }}</h1>
-							<p class="text-sm text-slate-500">{{ $t('查看任务每次执行状态、退出码和标准输出。') }}</p>
 						</div>
 						<div class="flex items-center gap-2">
+							<TableFilterButton :list="runsTable" :title="$t('运行记录')" />
 							<button class="btn-muted" :disabled="loading" @click="refreshData">
-								{{ loading ? '刷新中...' : '刷新' }}
+								{{ loading ? $t('刷新中...') : $t('刷新') }}
 							</button>
 							<button class="btn-primary" :disabled="loading" @click="runTaskOnce">
 								{{ $t('手动运行一次') }}
@@ -19,26 +18,34 @@
 						</div>
 					</header>
 
+					<TableFilter :list="runsTable" />
+
 					<div class="grid gap-4 lg:grid-cols-[2fr,3fr]">
 						<section class="space-y-3">
 							<div v-if="runs.length === 0" class="rounded-xl bg-slate-50 p-4 text-sm text-slate-500">
 								{{ $t('当前还没有运行记录。') }}
 							</div>
-							<div v-else class="space-y-2">
-								<button
-									v-for="run in runs"
-									:key="run.id"
-									class="btn-run-item"
-									:class="selectedRun?.id === run.id ? 'btn-run-item-selected' : 'btn-run-item-idle'"
-									@click="selectRun(run.id)"
-								>
-									<p class="text-sm font-medium text-slate-900">{{ run.status || 'unknown' }}</p>
-									<p class="mt-1 text-xs text-slate-500">Run ID: {{ run.id }}</p>
-									<p class="mt-1 text-xs text-slate-500">触发方式: {{ run.trigger_source || '-' }}</p>
-									<p class="mt-1 text-xs text-slate-500">退出码: {{ normalizeExitCode(run.exit_code) }}</p>
-									<p class="mt-1 text-xs text-slate-500">创建时间: {{ formatDate(run.created_at) }}</p>
-								</button>
+							<div v-else-if="runsTable.total === 0" class="rounded-xl bg-slate-50 p-4 text-sm text-slate-500">
+								{{ $t('没有符合条件的记录') }}
 							</div>
+							<template v-else>
+								<div class="space-y-2">
+									<button
+										v-for="run in runsTable.rows"
+										:key="run.id"
+										class="btn-run-item"
+										:class="selectedRun?.id === run.id ? 'btn-run-item-selected' : 'btn-run-item-idle'"
+										@click="selectRun(run.id)"
+									>
+										<p class="text-sm font-medium text-slate-900">{{ run.status || 'unknown' }}</p>
+										<p class="mt-1 text-xs text-slate-500">Run ID: {{ run.id }}</p>
+										<p class="mt-1 text-xs text-slate-500">{{ $t('触发方式:') }} {{ run.trigger_source || '-' }}</p>
+										<p class="mt-1 text-xs text-slate-500">{{ $t('退出码:') }} {{ normalizeExitCode(run.exit_code) }}</p>
+										<p class="mt-1 text-xs text-slate-500">{{ $t('创建时间') }}: {{ formatDate(run.created_at) }}</p>
+									</button>
+								</div>
+								<TablePager :list="runsTable" />
+							</template>
 						</section>
 
 						<section class="space-y-3">
@@ -75,6 +82,10 @@ import {useRoute} from 'vue-router';
 import ApiService from '@/services/ApiService.js';
 import Workplace from '@/views/Workplaces/Workplace.vue';
 import Task from '@/views/Workplaces/Tasks/Tasks.vue';
+import { useTable } from '@/composables/useTable.js';
+import TableFilterButton from '@/components/TableFilterButton.vue';
+import TableFilter from '@/components/TableFilter.vue';
+import TablePager from '@/components/TablePager.vue';
 
 const route = useRoute();
 
@@ -82,6 +93,20 @@ const loading = ref(false);
 const notice = ref('');
 const runs = ref([]);
 const selectedRunId = ref('');
+
+const runsTable = useTable(runs, {
+	filters: () => [
+		{ name: 'status', label: t('状态') },
+		{ name: 'trigger_source', label: t('触发方式') },
+	],
+	text: (row) => [
+		row.id,
+		row.status,
+		row.trigger_source,
+		normalizeExitCode(row.exit_code),
+		formatDate(row.created_at),
+	].filter(Boolean).join(' '),
+});
 
 const taskId = computed(() => String(route.params.taskId || ''));
 

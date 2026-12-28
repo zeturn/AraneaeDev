@@ -76,30 +76,41 @@
 					<div class="bg-white shadow rounded-lg p-6 space-y-5">
 						<div class="flex flex-wrap items-center justify-between gap-3 border-b pb-2">
 							<h3 class="text-xl font-semibold">{{ $t('运行记录与终端输出') }}</h3>
-							<button class="btn-muted px-3 py-1.5 text-sm font-medium" :disabled="runsLoading" @click="fetchScheduleRuns">
-								{{ runsLoading ? '刷新中...' : '刷新' }}
-							</button>
+							<div class="flex items-center gap-2">
+								<TableFilterButton :list="runsTable" :title="$t('运行记录')" />
+								<button class="btn-muted px-3 py-1.5 text-sm font-medium" :disabled="runsLoading" @click="fetchScheduleRuns">
+									{{ runsLoading ? $t('刷新中...') : $t('刷新') }}
+								</button>
+							</div>
 						</div>
+
+						<TableFilter :list="runsTable" />
 
 						<div v-if="runsError" class="text-red-600 text-sm">{{ runsError }}</div>
 						<div v-if="runsLoading" class="text-gray-500 text-sm">{{ $t('正在加载运行记录...') }}</div>
 						<div v-else-if="scheduleRuns.length === 0" class="text-gray-500 text-sm">{{ $t('当前计划还没有运行记录。') }}</div>
 
 						<div v-else class="grid gap-4 lg:grid-cols-[2fr,3fr]">
-							<div class="max-h-[420px] space-y-2 overflow-auto rounded-lg border border-gray-200 p-3">
-								<button
-									v-for="run in scheduleRuns"
-									:key="run.id"
-									class="w-full rounded-lg border px-3 py-2 text-left transition"
-									:class="selectedRun?.id === run.id ? 'border-blue-500 bg-blue-50' : 'border-gray-200 bg-white hover:bg-gray-50'"
-									@click="selectRun(run.id)"
-								>
-									<p class="text-sm font-medium text-gray-800">{{ run.status || '-' }}</p>
-									<p class="mt-1 text-xs text-gray-500">Run ID: {{ run.id }}</p>
-									<p class="mt-1 text-xs text-gray-500">任务ID: {{ run.task_id || '-' }}</p>
-									<p class="mt-1 text-xs text-gray-500">触发方式: {{ run.trigger_source || '-' }}</p>
-									<p class="mt-1 text-xs text-gray-500">创建时间: {{ formatDate(run.created_at) }}</p>
-								</button>
+							<div class="flex flex-col">
+								<div v-if="runsTable.total === 0" class="rounded-lg border border-gray-200 p-4 text-center text-sm text-gray-500">
+									{{ $t('没有符合条件的记录') }}
+								</div>
+								<div v-else class="max-h-[420px] space-y-2 overflow-auto rounded-lg border border-gray-200 p-3">
+									<button
+										v-for="run in runsTable.rows"
+										:key="run.id"
+										class="w-full rounded-lg border px-3 py-2 text-left transition"
+										:class="selectedRun?.id === run.id ? 'border-blue-500 bg-blue-50' : 'border-gray-200 bg-white hover:bg-gray-50'"
+										@click="selectRun(run.id)"
+									>
+										<p class="text-sm font-medium text-gray-800">{{ run.status || '-' }}</p>
+										<p class="mt-1 text-xs text-gray-500">Run ID: {{ run.id }}</p>
+										<p class="mt-1 text-xs text-gray-500">{{ $t('任务ID:') }} {{ run.task_id || '-' }}</p>
+										<p class="mt-1 text-xs text-gray-500">{{ $t('触发方式:') }} {{ run.trigger_source || '-' }}</p>
+										<p class="mt-1 text-xs text-gray-500">{{ $t('创建时间') }}: {{ formatDate(run.created_at) }}</p>
+									</button>
+								</div>
+								<TablePager :list="runsTable" />
 							</div>
 
 							<div class="space-y-3">
@@ -135,6 +146,10 @@ import {useRoute} from 'vue-router';
 import {useRouter} from 'vue-router';
 import ApiService from '@/services/ApiService';
 import Schedules from "@/views/Schedules/Schedules.vue";
+import { useTable } from '@/composables/useTable.js';
+import TableFilterButton from '@/components/TableFilterButton.vue';
+import TableFilter from '@/components/TableFilter.vue';
+import TablePager from '@/components/TablePager.vue';
 
 /**
  * 中文: 调度详情页面
@@ -151,6 +166,13 @@ const scheduleId = String(route.params.id || '');
 
 const schedule = ref({});
 const scheduleRuns = ref([]);
+const runsTable = useTable(scheduleRuns, {
+	filters: () => [
+		{ name: 'status', label: t('状态') },
+		{ name: 'trigger_source', label: t('触发方式') },
+	],
+	text: (row) => [row.id, row.status, row.task_id, row.trigger_source, formatDate(row.created_at)].filter(Boolean).join(' '),
+});
 const runsLoading = ref(false);
 const runsError = ref('');
 const selectedRunId = ref('');

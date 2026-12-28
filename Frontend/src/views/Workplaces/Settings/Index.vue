@@ -8,9 +8,7 @@
 		<div class="mx-auto w-full max-w-4xl px-4 pb-10">
 			<div class="surface-panel workplace-settings-panel space-y-6">
 				<header class="space-y-2">
-					<p class="text-xs uppercase tracking-wider text-slate-500">Workplace Settings</p>
-					<h1 class="text-2xl font-semibold text-slate-900">{{ form.name || '工作区设置' }}</h1>
-					<p class="text-sm text-slate-500">{{ $t('重命名、修改描述与状态，或删除该工作区。') }}</p>
+					<h1 class="text-2xl font-semibold text-slate-900">{{ form.name || $t('工作区设置') }}</h1>
 				</header>
 
 				<div class="grid gap-4 md:grid-cols-2">

@@ -67,7 +67,11 @@ onMounted(() => {
 			{{ $t('Aprons 是一个开源的自动化工具，HD网络数据套件之一，旨在帮助用户更高效地获取数据以及实现数据源封装。') }}
 		</p>
 
-		<h2 class="text-gray-500 text-2xl m-4">
+		<h2
+			class="inline-block cursor-help text-gray-500 text-2xl m-4 underline decoration-dotted decoration-gray-300 underline-offset-4"
+			tabindex="0"
+			:title="$t('版本号来自当前服务端构建，自动跟随 git revision。')"
+		>
 			{{ $t('版本信息') }}
 		</h2>
 		<p class="text-green-400  m-4">
@@ -84,10 +88,6 @@ onMounted(() => {
 		</p>
 		<p class="text-red-500 text-sm m-4" v-if="loadError">
 			{{ loadError }}
-		</p>
-
-		<p class="text-gray-500 text-sm m-4">
-			{{ $t('版本号来自当前服务端构建，自动跟随 git revision。') }}
 		</p>
 
 	</Aprons>

@@ -4,9 +4,7 @@
 			<div class="mx-auto max-w-3xl px-4 pb-10">
 				<div class="surface-panel space-y-6">
 					<header class="space-y-2">
-						<p class="text-xs uppercase tracking-wider text-slate-500">Task Settings</p>
-						<h1 class="text-2xl font-semibold text-slate-900">{{ form.name || '任务设置' }}</h1>
-						<p class="text-sm text-slate-500">{{ $t('修改任务名称、命令、队列与触发配置。') }}</p>
+						<h1 class="text-2xl font-semibold text-slate-900">{{ form.name || $t('任务设置') }}</h1>
 					</header>
 
 					<div class="grid gap-4 md:grid-cols-2">

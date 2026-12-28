@@ -15,8 +15,12 @@
 			<div class="bg-white rounded-2xl p-5 md:p-6 workplace-logs space-y-4 overflow-hidden">
 			<div class="flex flex-wrap items-center justify-between gap-3">
 				<h2 class="text-2xl font-semibold">{{ $t('工作区日志记录 Task Records') }}</h2>
-				<div class="text-sm text-gray-500">共 {{ count }} 条</div>
+				<div class="flex items-center gap-3">
+					<div class="text-sm text-gray-500">{{ $t('共 {n} 条', { n: count }) }}</div>
+					<TableFilterButton :list="recordList" :title="$t('运行记录')" />
+				</div>
 			</div>
+			<TableFilter :list="recordList" />
 			<div class="max-h-[68vh] overflow-auto rounded-xl border border-gray-200">
 				<table class="min-w-[1180px] w-full divide-gray-200 table-auto">
 					<thead class="bg-gray-50">
@@ -35,7 +39,7 @@
 					</tr>
 					</thead>
 					<tbody class="bg-white divide-y divide-gray-200">
-					<tr v-for="(record, idx) in records" :key="record.id || `${record.task_id}-${idx}`" class="hover:bg-gray-50">
+					<tr v-for="(record, idx) in recordList.rows" :key="record.id || `${record.task_id}-${idx}`" class="hover:bg-gray-50">
 						<td class="px-4 py-3 text-sm text-gray-700 whitespace-nowrap">
 							<ShortUuidLink
 								:value="record.id"
@@ -87,9 +91,14 @@
 					<tr v-if="records.length === 0">
 						<td colspan="11" class="px-4 py-6 text-center text-sm text-gray-500">{{ $t('暂无运行记录') }}</td>
 					</tr>
+					<tr v-else-if="recordList.total === 0">
+						<td colspan="11" class="px-4 py-6 text-center text-sm text-gray-500">{{ $t('没有符合条件的记录') }}</td>
+					</tr>
 					</tbody>
 				</table>
 			</div>
+
+			<TablePager :list="recordList" />
 
 			<div v-if="selectedRecord" class="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-3">
 				<div class="flex items-center justify-between">
@@ -110,6 +119,10 @@
 import ApiService from '@/services/ApiService.js'; // 引入 ApiService
 import ShortUuidLink from '@/components/ShortUuidLink.vue';
 import Workplace from '@/views/Workplaces/Workplace.vue'; // 引入 Workplace 模板
+import { useTable } from '@/composables/useTable.js';
+import TableFilterButton from '@/components/TableFilterButton.vue';
+import TableFilter from '@/components/TableFilter.vue';
+import TablePager from '@/components/TablePager.vue';
 
 /**
  * 工作区任务日志视图组件
@@ -117,13 +130,14 @@ import Workplace from '@/views/Workplaces/Workplace.vue'; // 引入 Workplace �
  */
 export default {
 	name: 'WorkplaceTaskRecords',
-	components: {Workplace, ShortUuidLink},
+	components: { Workplace, ShortUuidLink, TableFilterButton, TableFilter, TablePager },
 	data() {
 		return {
 			records: [], // 日志记录列表 / Task records list
 			count: 0, // 日志总数 / Total count of records
 			selectedRecord: null,
 			resultPreviewMaxChars: 120,
+			recordList: null,
 		};
 	},
 	computed: {
@@ -136,6 +150,27 @@ export default {
 		}
 	},
 	created() {
+		this.recordList = useTable(() => this.records, {
+			filters: () => [
+				{ name: 'task_status', label: this.$t('状态') },
+				{ name: 'node', label: this.$t('节点') },
+			],
+			text: (row) => [
+				row.id,
+				row.task_id,
+				row.task_status,
+				this.normalizeResultText(row.task_result),
+				this.formatDate(row.task_created_at),
+				this.formatDate(row.task_updated_at),
+				row.node,
+				row.project_id,
+				row.project,
+				row.version_id,
+				row.version,
+				row.schedule_id,
+				row.schedule,
+			].filter(Boolean).join(' '),
+		});
 		this.fetchTaskRecords();
 	},
 	methods: {

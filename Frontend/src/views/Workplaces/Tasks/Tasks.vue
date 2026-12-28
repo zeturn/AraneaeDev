@@ -27,12 +27,13 @@ const tabsList = computed(() => {
 
 <template>
 	<section class="w-full min-w-0 overflow-x-hidden px-4">
-		<h1 class="text-gray-500 text-3xl py-2">
+		<h1
+			class="inline-block cursor-help text-gray-500 text-3xl py-2 underline decoration-dotted decoration-gray-300 underline-offset-4"
+			tabindex="0"
+			:title="$t('任务是一次性的实时自动化操作，如果需要定时或链式操作，请使用计划。')"
+		>
 			{{ $t('任务') }}
 		</h1>
-		<p class="text-gray-500 text-sm py-2">
-			{{ $t('任务是一次性的实时自动化操作，如果需要定时或链式操作，请使用计划。') }}
-		</p>
 		<Tabs :tabs="tabsList" class="py-2"/>
 		<slot>
 		</slot>

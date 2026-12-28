@@ -14,9 +14,8 @@
 		<div class="mx-auto max-w-5xl px-4 pb-10">
 			<div class="team-panel space-y-6">
 				<header class="space-y-2">
-					<p class="text-xs uppercase tracking-wide text-slate-500">Team Overview</p>
-					<h1 class="text-2xl font-semibold text-slate-900">{{ team.name || '团队概况' }}</h1>
-					<p class="text-sm text-slate-500">{{ team.description || '暂无描述' }}</p>
+					<h1 class="text-2xl font-semibold text-slate-900">{{ team.name || $t('团队概况') }}</h1>
+					<p class="text-sm text-slate-500">{{ team.description || $t('暂无描述') }}</p>
 				</header>
 
 				<div v-if="loading" class="text-sm text-slate-500">{{ $t('加载中...') }}</div>

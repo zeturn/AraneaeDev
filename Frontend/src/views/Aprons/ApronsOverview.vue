@@ -7,6 +7,10 @@ import ApiService from '@/services/ApiService.js';
 import Aprons from '@/views/Aprons/Aprons.vue';
 import {useI18n} from '@/i18n';
 import {createLanes, nextCron, outcome} from '@/utils/crawl.js';
+import {useTable} from '@/composables/useTable.js';
+import TableFilterButton from '@/components/TableFilterButton.vue';
+import TableFilter from '@/components/TableFilter.vue';
+import TablePager from '@/components/TablePager.vue';
 
 const {t, locale} = useI18n();
 const POLL_MS = 3000;
@@ -24,7 +28,6 @@ const now = ref(Date.now());
 const error = ref('');
 const loaded = ref(false);
 const problemsOnly = ref(false);
-const search = ref('');
 const lanes = createLanes();
 // The server's clock decides, so a wrong clock on this computer moves nothing.
 let clockOffset = 0;
@@ -101,22 +104,18 @@ const sources = computed(() => tasks.value.filter(task => task.enabled !== false
 const problems = computed(() => sources.value
   .filter(source => source.result.kind === 'failed' || source.result.kind === 'hold')
   .sort((a, b) => (b.result.failures || 0) - (a.result.failures || 0)));
-const shown = computed(() => {
-  const text = search.value.trim().toLowerCase();
-  const base = problemsOnly.value ? problems.value : sources.value;
-  return text ? base.filter(source => source.name.toLowerCase().includes(text)) : base;
-});
+const shown = computed(() => (problemsOnly.value ? problems.value : sources.value));
 
-const tiles = computed(() => {
-  const done = recent.value.filter(run => run.finished_at);
-  const results = done.map(run => outcome(run, now.value));
-  return [
-    {label: t('进行中'), value: active.value.length, hint: active.value[0] ? nameOf.value.get(active.value[0].task_id) || '' : t('当前空闲')},
-    {label: t('10 分钟内完成'), value: done.length, hint: t('其中 {n} 次内容没有变化', {n: results.filter(r => r.kind === 'same').length})},
-    {label: t('10 分钟内抓到条目'), value: results.reduce((sum, r) => sum + (r.items || 0), 0).toLocaleString(), hint: t('含之前抓过的')},
-    {label: t('抓不到的来源'), value: problems.value.length, hint: t('共 {n} 个来源', {n: sources.value.length}), bad: problems.value.length > 0},
-  ];
-});
+const outcomeLabel = (kind: string) => ({
+  active: t('进行中'),
+  items: t('抓到内容'),
+  same: t('没有变化'),
+  hold: t('连续失败，暂缓'),
+  failed: t('失败'),
+  done: t('已完成'),
+  lost: t('没有回报结果'),
+  none: t('最近没有运行'),
+} as Record<string, string>)[kind] || kind;
 
 const upcoming = computed(() => {
   const minute = Math.floor(now.value / 60000) * 60000;
@@ -124,8 +123,39 @@ const upcoming = computed(() => {
     .filter(item => item.enabled !== false && item.cron_expr)
     .map(item => ({id: item.id, name: nameOf.value.get(item.task_id) || item.name, at: nextCron(item.cron_expr, minute)}))
     .filter(item => item.at)
-    .sort((a: any, b: any) => a.at - b.at)
-    .slice(0, 8);
+    .sort((a: any, b: any) => a.at - b.at);
+});
+
+const sourcesTable = useTable(shown, {
+  pageSize: 25,
+  filters: () => [
+    {
+      name: 'status',
+      label: t('状态'),
+      get: (source: any) => (activeTasks.value.has(source.id) ? 'active' : source.result.kind),
+      format: (value: string) => outcomeLabel(value),
+    },
+  ],
+  text: (source: any) => [
+    source.name,
+    source.id,
+    activeTasks.value.has(source.id) ? t('进行中') : describe(source.result),
+  ].filter(Boolean).join(' '),
+});
+
+const upcomingTable = useTable(upcoming, {
+  text: (item: any) => [item.name, item.id].filter(Boolean).join(' '),
+});
+
+const tiles = computed<Array<{label: string; value: string | number; hint?: string; tip?: string; bad?: boolean}>>(() => {
+  const done = recent.value.filter(run => run.finished_at);
+  const results = done.map(run => outcome(run, now.value));
+  return [
+    {label: t('进行中'), value: active.value.length, hint: active.value[0] ? nameOf.value.get(active.value[0].task_id) || '' : t('当前空闲')},
+    {label: t('10 分钟内完成'), value: done.length, hint: t('其中 {n} 次内容没有变化', {n: results.filter(r => r.kind === 'same').length})},
+    {label: t('10 分钟内抓到条目'), value: results.reduce((sum, r) => sum + (r.items || 0), 0).toLocaleString(), tip: t('含之前抓过的')},
+    {label: t('抓不到的来源'), value: problems.value.length, hint: t('共 {n} 个来源', {n: sources.value.length}), bad: problems.value.length > 0},
+  ];
 });
 
 const clock = (value: any) => (value ? new Date(value).toLocaleTimeString(locale.value, {hour12: false}) : '—');
@@ -244,7 +274,24 @@ const dialog = ref<HTMLDialogElement | null>(null);
 const chosen = ref<any>(null);
 const history = ref<any[] | null>(null);
 const historyError = ref('');
+const historyTable = useTable(() => history.value || [], {
+  filters: () => [
+    {
+      name: 'kind',
+      label: t('结果'),
+      get: (run: any) => outcome(run, now.value).kind,
+      format: (value: string) => outcomeLabel(value),
+    },
+  ],
+  text: (run: any) => [
+    run.id,
+    clock(run.created_at),
+    describe(outcome(run, now.value)),
+    tookOf(run),
+  ].filter(Boolean).join(' '),
+});
 async function open(taskId: string) {
+  historyTable.clear();
   const task = tasks.value.find(item => item.id === taskId);
   if (!task) return;
   chosen.value = task;
@@ -254,7 +301,7 @@ async function open(taskId: string) {
   dialog.value?.showModal();
   try {
     const found = list(await ApiService.getTaskRuns(taskId), 'records');
-    if (chosen.value?.id === taskId) history.value = found.slice(0, 20);
+    if (chosen.value?.id === taskId) history.value = found;
   } catch (e: any) {
     historyError.value = e?.message || String(e);
   }
@@ -291,15 +338,19 @@ const legend = computed(() => [
 
     <div class="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
       <div v-for="tile in tiles" :key="tile.label" class="min-w-0 rounded-lg bg-raised p-4">
-        <div class="text-xs text-slate-600">{{ tile.label }}</div>
+        <div class="text-xs text-slate-600" :title="tile.tip || undefined">{{ tile.label }}</div>
         <div class="mt-1 text-2xl font-semibold tabular-nums" :class="tile.bad ? 'text-red-700' : 'text-slate-900'">{{ loaded ? tile.value : '—' }}</div>
-        <div class="mt-1 truncate text-xs text-slate-500" :title="tile.hint">{{ tile.hint }}</div>
+        <div v-if="tile.hint" class="mt-1 truncate text-xs text-slate-500" :title="tile.hint">{{ tile.hint }}</div>
       </div>
     </div>
 
     <section class="mb-4 rounded-lg border border-slate-200 p-4">
       <div class="mb-2 flex flex-wrap items-center gap-x-4 gap-y-1">
-        <h2 class="mr-auto text-sm font-semibold text-slate-900">{{ $t('最近 10 分钟的抓取') }}</h2>
+        <h2
+          class="mr-auto cursor-help text-sm font-semibold text-slate-900 underline decoration-dotted decoration-slate-300 underline-offset-4"
+          tabindex="0"
+          :title="$t('这里画的是最近 10 分钟的全部抓取，大多已经抓完；只有右端碰到竖线、正在闪动的才是进行中。浅色部分是排队时间。点一条看这个来源的历史。')"
+        >{{ $t('最近 10 分钟的抓取') }}</h2>
         <span v-for="item in legend" :key="item.kind" class="inline-flex items-center gap-1.5 text-xs text-slate-600">
           <span class="h-2.5 w-4 rounded-sm" :style="{background: color(item.kind), opacity: item.kind === 'active' ? 0.4 : 1}"></span>{{ item.label }}
         </span>
@@ -314,7 +365,6 @@ const legend = computed(() => [
           <div class="mt-0.5 text-slate-500">{{ clock(tip.run.created_at) }} · {{ tookOf(tip.run) }}</div>
         </div>
       </div>
-      <p class="mt-1 text-xs text-slate-500">{{ $t('这里画的是最近 10 分钟的全部抓取，大多已经抓完；只有右端碰到竖线、正在闪动的才是进行中。浅色部分是排队时间。点一条看这个来源的历史。') }}</p>
     </section>
 
     <div class="mb-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
@@ -330,39 +380,51 @@ const legend = computed(() => [
         </ul>
       </section>
       <section class="min-w-0 rounded-lg border border-slate-200 p-4">
-        <h2 class="mb-2 text-sm font-semibold text-slate-900">{{ $t('即将开始') }}</h2>
+        <div class="mb-2 flex items-center justify-between gap-2">
+          <h2 class="text-sm font-semibold text-slate-900">{{ $t('即将开始') }}</h2>
+          <TableFilterButton v-if="upcoming.length" :list="upcomingTable" :title="$t('即将开始')" />
+        </div>
+        <TableFilter v-if="upcoming.length" :list="upcomingTable" />
         <p v-if="!upcoming.length" class="py-3 text-sm text-slate-500">{{ $t('没有启用的定时计划') }}</p>
-        <ul v-else class="text-sm">
-          <li v-for="item in upcoming" :key="item.id" class="flex items-center gap-2 py-1">
-            <span class="min-w-0 flex-1 truncate text-slate-800">{{ item.name }}</span>
-            <span class="shrink-0 text-xs tabular-nums text-slate-500">{{ $t('{n} 后', {n: seconds(Number(item.at) - now)}) }}</span>
-          </li>
-        </ul>
+        <p v-else-if="!upcomingTable.total" class="py-3 text-sm text-slate-500">{{ $t('没有符合条件的记录') }}</p>
+        <template v-else>
+          <ul class="text-sm">
+            <li v-for="item in upcomingTable.rows" :key="item.id" class="flex items-center gap-2 py-1">
+              <span class="min-w-0 flex-1 truncate text-slate-800">{{ item.name }}</span>
+              <span class="shrink-0 text-xs tabular-nums text-slate-500">{{ $t('{n} 后', {n: seconds(Number(item.at) - now)}) }}</span>
+            </li>
+          </ul>
+          <TablePager :list="upcomingTable" />
+        </template>
       </section>
     </div>
 
     <section class="rounded-lg border border-slate-200 p-4">
       <div class="mb-3 flex flex-wrap items-center gap-2">
         <h2 class="mr-auto text-sm font-semibold text-slate-900">{{ $t('所有来源的最近结果') }}</h2>
-        <input v-model="search" type="search" class="w-40 px-3 py-1.5" :placeholder="$t('搜索来源')" :aria-label="$t('搜索来源')"/>
         <button type="button" class="rounded-md px-3 py-1.5 text-xs transition" :aria-pressed="problemsOnly"
                 :class="problemsOnly ? 'bg-red-700 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'"
                 @click="problemsOnly = !problemsOnly">{{ $t('只看抓不到的（{n}）', {n: problems.length}) }}</button>
+        <TableFilterButton :list="sourcesTable" :title="$t('所有来源的最近结果')" />
       </div>
-      <p v-if="loaded && !shown.length" class="py-3 text-sm text-slate-500">{{ $t('没有符合的来源') }}</p>
-      <div class="grid gap-1.5" :style="{gridTemplateColumns: `repeat(auto-fill, minmax(${problemsOnly ? 300 : 190}px, 1fr))`}">
-        <button v-for="source in shown" :key="source.id" type="button"
-                class="flex min-w-0 items-center gap-2 rounded-md bg-raised px-2.5 py-1.5 text-left transition hover:bg-slate-200"
-                :title="`${source.name} · ${describe(source.result)}`" @click="open(source.id)">
-          <span class="h-2.5 w-2.5 shrink-0" :class="[activeTasks.has(source.id) ? 'animate-pulse motion-reduce:animate-none' : '',
-                  source.result.kind === 'failed' ? 'rotate-45' : source.result.kind === 'hold' ? '' : 'rounded-full']"
-                :style="{background: activeTasks.has(source.id) ? COLORS.active : color(source.result.kind)}"></span>
-          <span class="min-w-0 flex-1">
-            <span class="block truncate text-xs text-slate-800">{{ source.name }}</span>
-            <span class="block truncate text-[11px] text-slate-500">{{ activeTasks.has(source.id) ? $t('进行中') : describe(source.result) }}</span>
-          </span>
-        </button>
-      </div>
+      <TableFilter :list="sourcesTable" />
+      <p v-if="loaded && !sourcesTable.total" class="py-3 text-sm text-slate-500">{{ $t('没有符合的来源') }}</p>
+      <template v-else>
+        <div class="grid gap-1.5" :style="{gridTemplateColumns: `repeat(auto-fill, minmax(${problemsOnly ? 300 : 190}px, 1fr))`}">
+          <button v-for="source in sourcesTable.rows" :key="source.id" type="button"
+                  class="flex min-w-0 items-center gap-2 rounded-md bg-raised px-2.5 py-1.5 text-left transition hover:bg-slate-200"
+                  :title="`${source.name} · ${describe(source.result)}`" @click="open(source.id)">
+            <span class="h-2.5 w-2.5 shrink-0" :class="[activeTasks.has(source.id) ? 'animate-pulse motion-reduce:animate-none' : '',
+                    source.result.kind === 'failed' ? 'rotate-45' : source.result.kind === 'hold' ? '' : 'rounded-full']"
+                  :style="{background: activeTasks.has(source.id) ? COLORS.active : color(source.result.kind)}"></span>
+            <span class="min-w-0 flex-1">
+              <span class="block truncate text-xs text-slate-800">{{ source.name }}</span>
+              <span class="block truncate text-[11px] text-slate-500">{{ activeTasks.has(source.id) ? $t('进行中') : describe(source.result) }}</span>
+            </span>
+          </button>
+        </div>
+        <TablePager :list="sourcesTable" />
+      </template>
     </section>
 
     <dialog ref="dialog" class="w-[min(680px,92vw)] rounded-xl border border-slate-200 bg-white p-5 backdrop:bg-black/40" @click.self="dialog?.close()" @close="chosen = null">
@@ -372,19 +434,27 @@ const legend = computed(() => [
             <h2 class="text-base font-semibold text-slate-900">{{ chosen.name }}</h2>
             <p v-if="chosen.source_url" class="mt-1 break-all text-xs text-slate-500">{{ chosen.source_url }}</p>
           </div>
+          <TableFilterButton v-if="history && history.length" :list="historyTable" :title="$t('运行记录')" />
           <button type="button" class="rounded-md bg-slate-100 px-3 py-1.5 text-xs text-slate-700 hover:bg-slate-200" @click="dialog?.close()">{{ $t('关闭') }}</button>
+        </div>
+        <div v-if="history && history.length" class="mt-3">
+          <TableFilter :list="historyTable" />
         </div>
         <p v-if="historyError" class="mt-4 text-sm text-red-700">{{ $t('读取失败：{e}', {e: historyError}) }}</p>
         <p v-else-if="!history" class="mt-4 text-sm text-slate-500">{{ $t('读取中') }}</p>
         <p v-else-if="!history.length" class="mt-4 text-sm text-slate-500">{{ $t('最近没有运行') }}</p>
-        <ul v-else class="mt-4 max-h-[55vh] overflow-y-auto text-sm">
-          <li v-for="run in history" :key="run.id" class="flex gap-3 border-t border-slate-100 py-1.5">
-            <span class="w-20 shrink-0 text-xs tabular-nums leading-5 text-slate-500">{{ clock(run.created_at) }}</span>
-            <span class="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full" :style="{background: color(outcome(run, now).kind)}"></span>
-            <span class="min-w-0 flex-1 break-words text-slate-800">{{ describe(outcome(run, now)) }}</span>
-            <span class="shrink-0 text-xs leading-5 text-slate-500">{{ tookOf(run) }}</span>
-          </li>
-        </ul>
+        <p v-else-if="!historyTable.total" class="mt-4 text-sm text-slate-500">{{ $t('没有符合条件的记录') }}</p>
+        <template v-else>
+          <ul class="mt-4 max-h-[55vh] overflow-y-auto text-sm">
+            <li v-for="run in historyTable.rows" :key="run.id" class="flex gap-3 border-t border-slate-100 py-1.5">
+              <span class="w-20 shrink-0 text-xs tabular-nums leading-5 text-slate-500">{{ clock(run.created_at) }}</span>
+              <span class="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full" :style="{background: color(outcome(run, now).kind)}"></span>
+              <span class="min-w-0 flex-1 break-words text-slate-800">{{ describe(outcome(run, now)) }}</span>
+              <span class="shrink-0 text-xs leading-5 text-slate-500">{{ tookOf(run) }}</span>
+            </li>
+          </ul>
+          <TablePager :list="historyTable" />
+        </template>
       </template>
     </dialog>
   </Aprons>

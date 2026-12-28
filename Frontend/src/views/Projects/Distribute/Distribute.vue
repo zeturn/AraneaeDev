@@ -31,9 +31,6 @@ const tabsList = computed(() => {
 	<h1 class="text-gray-500 text-3xl m-4">
 		{{ $t('项目分发') }}
 	</h1>
-	<p class="text-gray-400 text-sm m-4">
-		{{ $t('分发您的项目到各个节点') }}
-	</p>
 	<Tabs :tabs="tabsList"/>
 	<slot>
 	</slot>

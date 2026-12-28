@@ -4,15 +4,17 @@
 			<div class="flex flex-wrap items-center justify-between gap-3">
 				<div>
 					<h1 class="text-2xl font-semibold text-slate-800">{{ $t('节点进行中任务') }}</h1>
-					<p class="text-sm text-slate-500">{{ $t('实时查看所有节点当前 queued/running 的任务。') }}</p>
 				</div>
 				<div class="flex items-center gap-2">
-					<span class="text-xs text-slate-500">最后刷新: {{ lastUpdatedText }}</span>
+					<span class="text-xs text-slate-500">{{ $t('最后刷新:') }} {{ lastUpdatedText }}</span>
+					<TableFilterButton v-if="runs.length" :list="runsTable" :title="$t('节点进行中任务')" />
 					<button class="btn-muted px-3 py-1.5 text-sm" :disabled="loading" @click="fetchRuns">
-						{{ loading ? '刷新中...' : '手动刷新' }}
+						{{ loading ? $t('刷新中...') : $t('手动刷新') }}
 					</button>
 				</div>
 			</div>
+
+			<TableFilter v-if="runs.length" :list="runsTable" />
 
 			<div v-if="error" class="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
 				{{ error }}
@@ -27,26 +29,32 @@
 			</div>
 
 			<div v-else class="grid gap-4 lg:grid-cols-[2fr,3fr]">
-				<div class="max-h-[560px] space-y-2 overflow-auto rounded-xl border border-slate-200 p-3">
-					<button
-						v-for="run in runs"
-						:key="run.id"
-						class="w-full rounded-lg border px-3 py-2 text-left transition"
-						:class="selectedRun?.id === run.id ? 'border-blue-500 bg-blue-50' : 'border-slate-200 bg-white hover:bg-slate-50'"
-						@click="selectRun(run.id)"
-					>
-						<div class="flex items-center justify-between gap-2">
-							<p class="text-sm font-medium text-slate-900">{{ run.node_name }}</p>
-							<span class="tag-pill">
-								{{ run.status }}
-							</span>
-						</div>
-						<p class="mt-1 text-xs text-slate-500">任务: {{ run.task_name || run.task_id }}</p>
-						<p class="mt-1 text-xs text-slate-500">队列: {{ run.node_queue }}</p>
-						<p class="mt-1 text-xs text-slate-500">Run ID: {{ run.id }}</p>
-						<p class="mt-1 text-xs text-slate-500">触发: {{ run.trigger_source || '-' }}</p>
-						<p class="mt-1 text-xs text-slate-500">创建: {{ formatDate(run.created_at) }}</p>
-					</button>
+				<div class="flex flex-col">
+					<div v-if="runsTable.total === 0" class="rounded-xl border border-slate-200 p-4 text-center text-sm text-slate-500">
+						{{ $t('没有符合条件的记录') }}
+					</div>
+					<div v-else class="max-h-[560px] space-y-2 overflow-auto rounded-xl border border-slate-200 p-3">
+						<button
+							v-for="run in runsTable.rows"
+							:key="run.id"
+							class="w-full rounded-lg border px-3 py-2 text-left transition"
+							:class="selectedRun?.id === run.id ? 'border-blue-500 bg-blue-50' : 'border-slate-200 bg-white hover:bg-slate-50'"
+							@click="selectRun(run.id)"
+						>
+							<div class="flex items-center justify-between gap-2">
+								<p class="text-sm font-medium text-slate-900">{{ run.node_name }}</p>
+								<span class="tag-pill">
+									{{ run.status }}
+								</span>
+							</div>
+							<p class="mt-1 text-xs text-slate-500">{{ $t('任务') }}: {{ run.task_name || run.task_id }}</p>
+							<p class="mt-1 text-xs text-slate-500">{{ $t('队列:') }} {{ run.node_queue }}</p>
+							<p class="mt-1 text-xs text-slate-500">Run ID: {{ run.id }}</p>
+							<p class="mt-1 text-xs text-slate-500">{{ $t('触发:') }} {{ run.trigger_source || '-' }}</p>
+							<p class="mt-1 text-xs text-slate-500">{{ $t('创建') }}: {{ formatDate(run.created_at) }}</p>
+						</button>
+					</div>
+					<TablePager :list="runsTable" />
 				</div>
 
 				<div class="space-y-3">
@@ -79,12 +87,34 @@ const { t } = useI18n();
 import {computed, onBeforeUnmount, onMounted, ref} from 'vue';
 import Aprons from '@/views/Aprons/Aprons.vue';
 import ApiService from '@/services/ApiService';
+import { useTable } from '@/composables/useTable.js';
+import TableFilterButton from '@/components/TableFilterButton.vue';
+import TableFilter from '@/components/TableFilter.vue';
+import TablePager from '@/components/TablePager.vue';
 
 const runs = ref([]);
 const loading = ref(false);
 const error = ref('');
 const selectedRunId = ref('');
 const lastUpdatedAt = ref(null);
+
+const runsTable = useTable(runs, {
+	filters: () => [
+		{ name: 'status', label: t('状态') },
+		{ name: 'node_name', label: t('节点') },
+		{ name: 'trigger_source', label: t('触发方式') },
+	],
+	text: (run) => [
+		run.id,
+		run.node_name,
+		run.status,
+		run.task_name,
+		run.task_id,
+		run.node_queue,
+		run.trigger_source,
+		formatDate(run.created_at),
+	].filter(Boolean).join(' '),
+});
 
 const selectedRun = computed(() => runs.value.find(item => item.id === selectedRunId.value) || null);
 
