@@ -4,9 +4,9 @@
     :id="list.id"
     role="search"
     :aria-label="$t('搜索和筛选')"
-    class="mb-4 grid grid-cols-1 items-end gap-3 sm:grid-cols-2 lg:grid-cols-4"
+    class="mb-4 flex flex-wrap items-end gap-3"
   >
-    <div class="min-w-0 sm:col-span-2">
+    <div class="min-w-0 max-w-lg flex-[2_1_14rem]">
       <label class="mb-1 block text-xs font-medium text-slate-600" :for="`${list.id}-q`">{{ $t('搜索') }}</label>
       <input
         :id="`${list.id}-q`"
@@ -19,7 +19,7 @@
         @keydown.enter.prevent
       />
     </div>
-    <div v-for="(f, i) in list.filters" :key="f.name" class="min-w-0">
+    <div v-for="(f, i) in list.filters" :key="f.name" class="min-w-0 max-w-64 flex-[1_1_10rem]">
       <label class="mb-1 block text-xs font-medium text-slate-600" :for="`${list.id}-${f.name}`">{{ f.label }}</label>
       <select
         :id="`${list.id}-${f.name}`"
