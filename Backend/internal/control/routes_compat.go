@@ -1038,6 +1038,9 @@ func (a *App) getTeam(c *fiber.Ctx) error {
 	if teamID == "" {
 		return fiber.NewError(fiber.StatusBadRequest, "invalid team id")
 	}
+	if err := a.requireTeamAccess(c, teamID); err != nil {
+		return err
+	}
 	data, err := a.basaltGetTeamDetail(teamID)
 	if err != nil {
 		return fiber.NewError(fiber.StatusBadGateway, err.Error())
@@ -1057,6 +1060,9 @@ func (a *App) getTeamMembers(c *fiber.Ctx) error {
 	teamID := strings.TrimSpace(c.Params("id"))
 	if teamID == "" {
 		return fiber.NewError(fiber.StatusBadRequest, "invalid team id")
+	}
+	if err := a.requireTeamAccess(c, teamID); err != nil {
+		return err
 	}
 	members, err := a.basaltGetTeamMembers(teamID)
 	if err != nil {
